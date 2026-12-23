@@ -37,7 +37,7 @@ To check: install Lean v4.30.0 and a Mathlib v4.30.0 project with built oleans, 
 
 ## Relation to other deposits (DOI chain)
 
-- This repository, version 1.0.0: version DOI <to be added after release>.
+- This repository, version 1.0.0: version DOI 10.5281/zenodo.25553522 (concept DOI 10.5281/zenodo.25553521).
 - The results of the Lonely Runner programme used by the paper (identifiers of `RESULTS.md`, theorems and checks) are in the archive
   "Deciding loneliness is NP-complete: papers, Lean 4 sources and exact checks", version 1.2.1, version DOI 10.5281/zenodo.25549988
   (concept DOI 10.5281/zenodo.25525017), repository https://github.com/ElVec1o/lonely-runner-np-complete. The paper cites the archive for every result
