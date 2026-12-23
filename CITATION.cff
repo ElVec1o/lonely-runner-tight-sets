@@ -9,8 +9,7 @@ authors:
     alias: ElVec1o
 license: CC-BY-4.0
 version: 1.0.0
-# RELEASE: date-released below is a placeholder and MUST be set to the day of the release before tagging (scripts/set_release_date.sh does it; not a future date).
-date-released: <date to be filled at release>
+date-released: 2026-12-23
 repository-code: "https://github.com/ElVec1o/lonely-runner-tight-sets"
 references:
   - type: software

@@ -1,6 +1,6 @@
 # Tight sets and one added speed in the lonely runner problem, with Lean-certified spectrum values
 
-Author: Vico Bonfioli (GitHub: ElVec1o). Version 1.0.0 (<date to be filled at release>). Not peer reviewed; no human expert has read this paper.
+Author: Vico Bonfioli (GitHub: ElVec1o). Version 1.0.0 (2026-12-23). Not peer reviewed; no human expert has read this paper.
 Licence: code Apache-2.0, paper and text CC-BY-4.0 (see `LICENSE.md`).
 
 ## What this is
