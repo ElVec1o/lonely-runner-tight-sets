@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this paper, please cite it as below."
+title: "Tight sets and one added speed in the lonely runner problem, with Lean-certified spectrum values"
+abstract: >-
+  For a finite set V of positive integers let ML(V) = max over real t of min over v in V of the distance from tv to the nearest integer. The paper proves an exact formula for ML(V + {x}) for every integer x >= 2(max V)^2, an effective form of a mechanism of Kravitz; uses a resonant insertion theorem to relate the questions whether ML(V) > 1/(|V|+1), whether V is tight (ML(V) = 1/(|V|+1)) and whether ML(V) >= 1/|V|; shows that deciding whether one added speed changes ML is NP-hard; tabulates exhaustive windows for up to eight speeds; and certifies in Lean 4 the known six- and seven-speed values 5/33 and 3/23. Nothing here bears on the truth of the Lonely Runner Conjecture.
+authors:
+  - family-names: Bonfioli
+    given-names: Vico
+    alias: ElVec1o
+license: CC-BY-4.0
+version: 1.0.0
+# RELEASE: date-released below is a placeholder and MUST be set to the day of the release before tagging (scripts/set_release_date.sh does it; not a future date).
+date-released: <date to be filled at release>
+repository-code: "https://github.com/ElVec1o/lonely-runner-tight-sets"
+references:
+  - type: software
+    title: "Deciding loneliness is NP-complete: papers, Lean 4 sources and exact checks"
+    authors:
+      - family-names: Bonfioli
+        given-names: Vico
+    version: 1.2.1
+    doi: 10.5281/zenodo.25525017
+    repository-code: "https://github.com/ElVec1o/lonely-runner-np-complete"
+    notes: "Archive concept DOI; version 1.2.1 is 10.5281/zenodo.25549988."

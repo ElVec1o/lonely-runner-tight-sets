@@ -1,0 +1,31 @@
+{
+ "title": "Tight sets and one added speed in the lonely runner problem, with Lean-certified spectrum values",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p>For a finite set V of positive integers let ML(V) = max over real t of min over v in V of the distance from tv to the nearest integer. The paper proves an exact formula for ML(V + {x}) for every integer x >= 2(max V)^2, an effective form of a mechanism of Kravitz; uses a resonant insertion theorem to relate the questions whether ML(V) > 1/(|V|+1), whether V is tight (ML(V) = 1/(|V|+1)) and whether ML(V) >= 1/|V|; shows that deciding whether one added speed changes ML is NP-hard; tabulates exhaustive windows for up to eight speeds; and certifies in Lean 4 the known six- and seven-speed values 5/33 and 3/23. Nothing here bears on the truth of the Lonely Runner Conjecture. Not peer reviewed; no human expert has read the paper. Code is licensed Apache-2.0 and text CC-BY-4.0 (see LICENSE.md). The results of the Lonely Runner programme used here are in the archive 'Deciding loneliness is NP-complete: papers, Lean 4 sources and exact checks' (version 1.2.1, DOI 10.5281/zenodo.25549988; concept DOI 10.5281/zenodo.25525017). AI systems (Anthropic's Claude models) produced theory, referee checks, code and text under the direction of the author, Vico Bonfioli, who takes responsibility; no AI system is an author.</p>",
+ "creators": [
+  {
+   "name": "Bonfioli, Vico"
+  }
+ ],
+ "license": "cc-by-4.0",
+ "version": "1.0.0",
+ "access_right": "open",
+ "related_identifiers": [
+  {
+   "relation": "isDerivedFrom",
+   "identifier": "10.5281/zenodo.25525017",
+   "scheme": "doi",
+   "resource_type": "publication-preprint"
+  }
+ ],
+ "keywords": [
+  "lonely runner conjecture",
+  "computational complexity",
+  "NP-hardness",
+  "tight sets",
+  "Diophantine approximation",
+  "formal verification",
+  "Lean 4"
+ ]
+}

@@ -1,0 +1,466 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{hyperref}
+\emergencystretch=4em
+\hbadness=10000
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\dist}[1]{\lVert #1\rVert}
+\newcommand{\ML}{\operatorname{ML}}
+\newcommand{\lang}[1]{\textup{\textsc{#1}}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title[Tight sets and one added speed in the lonely runner problem]{Tight sets and one added speed in the lonely runner problem,\\ with Lean-certified spectrum values}
+\author{Vico Bonfioli}
+\date{December 2026}
+
+\begin{document}
+\begin{abstract}
+For a finite set $V$ of positive integers let $\ML(V)=\max_t\min_{v\in V}\dist{tv}$. We prove an exact formula for $\ML(V\cup\{x\})$ for every integer $x\ge2(\max V)^2$, an effective form of a mechanism of Kravitz, and use a resonant insertion theorem to relate three questions: whether $\ML(V)>1/(|V|+1)$, whether $V$ is tight (that is, $\ML(V)=1/(|V|+1)$), and whether $\ML(V)\ge1/|V|$. Deciding whether one added speed changes $\ML$ is NP-hard. We tabulate exhaustive windows for up to eight speeds and certify in Lean~4 the known six- and seven-speed values $5/33$ and $3/23$. Nothing here bears on the truth of the conjecture.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+Let $V$ be a set of $n$ distinct positive integers and write $\dist{x}$ for the distance from $x$ to the nearest integer. Put
+\[
+f_V(t)=\min_{v\in V}\dist{tv},\qquad \ML(V)=\max_{t\in\R}f_V(t).
+\]
+The Lonely Runner Conjecture asserts $\ML(V)\ge1/(n+1)$ for every such $V$ ($n$ speeds correspond to $n+1$ runners, one of them stationary); it is known for small $n$ and open in general \cite{PerarnauSerra}. A set with $\ML(V)=1/(n+1)$ is called \emph{tight}; the sets $\{1,\dots,n\}$ are tight, and other tight sets exist. This note is about the neighbourhood of the conjectured bound: how $\ML$ changes when one speed is added, how the questions ``is $V$ tight?'', ``is $\ML(V)>1/(n+1)$?'' and ``is $\ML(V)\ge1/n$?'' are related as decision problems with speeds in binary, and which values $\ML$ takes just above $1/(n+1)$.
+
+\medskip\noindent\textbf{Results.}
+\begin{itemize}
+\item[(A)] \emph{One added speed} (Proposition~\ref{prop:law}). For every finite $V$ and every integer $x\ge2(\max V)^2$ we give an exact formula, $\ML(V\cup\{x\})=\max_{t_1}\Psi_x(t_1)$, the maximum over the local maxima $t_1$ of $f_V$; the one-sided bound $\ML(V\cup\{x\})\ge\Psi_x(t_1)$ holds for $x\ge q(t_1)\max V$. If $x$ is a multiple of a common denominator of the maximisers, the formula simplifies (Theorem~\ref{thm:resonant}), and a multiple $x\ge2p(\max V)^2$ of $D(V)=\operatorname{lcm}\{v+v'\}$ turns the non-strict sublevel question ``$\ML(V)\le p/q$?'' into the strict one ``$\ML(V\cup\{x\})<p/q$?'' (Corollary~\ref{cor:strictify}).
+\item[(B)] \emph{Reductions} (Theorem~\ref{thm:tight}). Let \lang{Strict} be the language of sets with $\ML(U)>1/(|U|+1)$. It lies in NP, and $U\mapsto U\cup\{x_U\}$ reduces it to the threshold $1/|V|$. Hence if \lang{Strict} is NP-hard then LONELY is NP-complete at $1/|V|$ and at $1/(|V|-r)$ for fixed $r$; conversely polynomial time at $1/|V|$ would give polynomial time for \lang{Strict}. Whether \lang{Strict} is NP-hard is open. If it is, and $\mathrm P\ne\mathrm{NP}$, the primitive sets with $\ML\le1/(n+1)$ cannot be sparse (Theorem~\ref{thm:abundance}).
+\item[(C)] \emph{Inert speeds} (Theorem~\ref{thm:inert}). Deciding whether adding one speed $x$ leaves $\ML$ unchanged is NP-hard, even when $\ML(V)=c/(|V|+1)$ is known and, in the negative case, the drop is at least $\ML(V)^3$.
+\item[(D)] \emph{Windows and certified values} (Proposition~\ref{prop:windowfail}, Table~\ref{tab:spectrum}). Exhaustive tables for $n=2,\dots,8$ over bounded heights of the least value of $\ML$ above $1/(n+1)$; for $4\le n\le7$ these entries are theorems of Yi, Gill, Kim and Bu \cite{YGKB}, and the sets and values $5/33$ for $\{1,5,6,11,16,17\}$ and $3/23$ for $\{1,2,3,4,5,7,18\}$ are in the literature (Section~\ref{sec:related}); we certify the two values in Lean~4. The $n=8$ row is window data. A denominator lemma, an immediate consequence of the corner lemma of Kravitz, gives an explicit lower bound for $\ML-1/(n+1)$ in terms of $\max V$; and $\ML(\{1,\dots,11,13,36\})=3/41$ lies strictly between $1/14$ and $2/27$ (Remark~\ref{rem:gap}).
+\end{itemize}
+The two values in (D) and the denominator lemma are checked in Lean~4 (Section~\ref{sec:lean}); nothing else here is machine-checked except the one-sided form of (A) in the shape of a lemma of Fan and Sun. Nothing in this note bears on the truth of the conjecture.
+
+\medskip\noindent\textbf{Related work and credit.}\label{sec:related}
+Kravitz \cite{Kravitz} proved $\ML(\{1,\dots,n-1,ns\})=s/(ns+1)$ (Theorem~5.1) and an exact formula for $\ML(V\cup\{v_n\})$ when $v_n$ is a sufficiently large multiple of a suitable integer (Lemma~9.4, with the threshold indicated but not derived; Lemma~10.1 treats a prescribed residue non-effectively). Fan and Sun \cite{FanSun} (we have read arXiv v2) show that Kravitz's spectrum conjecture fails at $n=4$ (the family $\ML(8,4s+3,4s+11,4s+19)=(2s+7)/(8s+30)$, Theorem~4.1), report counterexamples at $n=6$ ($8/51$) and $n=7$ (their introduction, which also gives a second $7$-set $\{1,3,4,5,7,13,18\}$ with value $3/23$), give the value $3/23$ for $n=7$ with the set $\{1,2,3,4,5,7,18\}$ (their Remark~6.2) and propose the amended form $\ML=s/(ns+k)$ with $1\le k\le n$ (Conjecture~1.3) or $\ML\ge1/n$. Their Lemma~3.3, which they ascribe to Kravitz, is an effective one-sided bound: if $\ML(V)=L$ and $0<\varepsilon<L$ then $\ML(V\cup\{v_n\})\ge L-\varepsilon$ whenever $v_n\ge\frac{L-\varepsilon}{\varepsilon}\max V$. Giri and Kravitz \cite{GiriKravitz} (we have read arXiv v4) describe the accumulation points of the spectrum; their Lemma~3.3 is a merging lemma. Jain and Kravitz \cite{JainKravitz} and Trakulthongchai \cite{Trakul} (read in full; it does not concern complexity) describe the arithmetic structure of relative spectra.
+
+Cordella \cite{Cordella} shows that for six speeds all but finitely many tuples with $\ML<1/6$ have $\ML=(P-1)/(6P)$ with $P\equiv\pm1\pmod 6$, and lists $(1,5,6,11,16,17)$ with $\ML=5/33$ as the smallest sextuple with $k=3$ among those with speeds at most $110$ (arXiv v2, Section~6.1); in his search up to speed $50$ for seven speeds he lists $3/23$ and $5/37$, crediting Fan and Sun. Yi, Gill, Kim and Bu \cite{YGKB} classify, by computer-assisted arguments that we have not re-checked, the primitive sets of four to seven speeds with $\ML<1/n$ (arXiv v3, Theorems~1.1, 1.2, 1.10, 1.11 and~15.9, Table~C1). For $n=4$ the values below $1/4$ are exactly $m/(4m+2)$ with $m\ge2$, $m\ne3$, and the least value above $1/5$ is $2/9$. For $n=5$ the values below $1/5$ are exactly $s/(5s+1)$ (Theorem~14.10; they recover the five-speed classification of the author \cite{Bonfioli5}). For $n=6$ the values below $1/6$ are exactly $(P-1)/(6P)$ with $P\ge7$ prime to $6$, so that $1/7$ and $5/33$ are the two smallest six-speed values; $5/33$ is attained by $\{1,5,6,11,16,17\}$, an example they attribute to Jain and Kravitz \cite{JainKravitz} (Theorem~1.5 and Section~6 there, as quoted in \cite{YGKB}; we have not checked it). For $n=7$ the values below $1/7$ are $s/(7s+1)$ together with $3/23$, $5/37$ and $9/65$. The sets $V_6,V_7$ and the values $5/33$ and $3/23$ of Section~\ref{sec:spectrum} are therefore not new, nor is the failure of $2/(2n+1)$ to be the least value above $1/(n+1)$ at $n=6,7$, which follows from these classifications; we claim no priority for them. What we add for them is the Lean certificate of the two values (Section~\ref{sec:lean}) and an independent exhaustive computation. The entry $n=8$ of Table~\ref{tab:spectrum} is not stated there: \cite{YGKB} treat eight speeds only for sets of large Euclidean length. None of the papers mentioned in this paragraph concerns complexity.
+
+Proposition~\ref{prop:law} is of the kind of the Kravitz and Fan--Sun statements and its mechanism is theirs; what we add is the explicit threshold $x\ge2(\max V)^2$, all residues of $x$, both signs of the displacement and exact equality. The special case of Proposition~\ref{prop:law} in which $V$ is one of the four tight sets of at most $5$ speeds listed there and $x$ is a multiple of $n$, with a threshold of order $(\max V)^3$ and value $s/(ns+1)$ (with two exceptions at $s=1$), is \cite[Theorem~4.2]{Cordella} for $n=5,6$ (via Lemma~9.4 of \cite{Kravitz}). The value $3/23$ and the set $\{1,2,3,4,5,7,18\}$ are in \cite{FanSun}. The set $\{1,5,6,11,16,17\}$ and the value $5/33$ do not occur in \cite{FanSun}, as far as we can see, but they occur in \cite{Cordella} and \cite{YGKB} as described above. We are not aware of earlier work on the complexity of the questions of Sections~\ref{sec:strict}--\ref{sec:abundance}; our searches were generic and not exhaustive, and we make no claim of priority.
+
+\medskip\noindent\textbf{Companion archive.} The paper rests on a longer body of work, deposited as version~1.2.1 of the archive \cite{Archive} (version DOI \texttt{10.5281/zenodo.25549988}; concept DOI \texttt{10.5281/zenodo.25525017}), whose two long papers (the long Paper~B contains the material of Sections~\ref{sec:prelim}--\ref{sec:spectrum} below, in its section on the strict question) are cited as ``the archive''. Results used here without proof are cited with their identifiers in the file \texttt{RESULTS.md} of the archive (``archive CN-4'' and so on); each is either proved in the long papers, or machine-checked as stated there. The dictionary behind the hardness theorem~\ref{thm:inert} is proved in the Appendix, and Corollary~\ref{cor:regime} (used in Theorem~\ref{thm:tight}(d)) is derived from it; everything else is proved here.
+
+\section{Preliminaries}\label{sec:prelim}
+Throughout, $V$ and $U$ are finite sets of positive integers, $\mathcal M(V)\subset\R/\Z$ is the set of maximisers of $f_V$, and $D(V)=\operatorname{lcm}\{v+v':\ v,v'\in V\}$ ($v=v'$ allowed). The function $f_V$ is continuous, even and $1$-periodic, with $f_V>0$ off a finite set, so $\ML(V)>0$ and the maximum is attained. $D(V)$ has bit length at most $\binom{|V|+1}{2}\log_2(2\max V)$ and is computed in polynomial time. A \emph{primitive} set has $\gcd=1$; $U\mapsto U/\gcd(U)$ preserves $|U|$ and $\ML$.
+
+\begin{lemma}[Contacts; standard]\label{lem:contact}
+Let $t_0$ be a local maximum of $f_V$ with value $\delta_0=f_V(t_0)>0$. Then there are $v,v'\in V$ \textup{(}possibly equal\textup{)} with $t_0v\equiv\delta_0$ and $t_0v'\equiv-\delta_0\pmod 1$. Consequently $t_0(v+v')\in\Z$, $\delta_0\in\frac1{v+v'}\Z$, every local maximum lies in $\frac1{D(V)}\Z/\Z$, every value at a local maximum lies in $\frac1{D(V)}\Z$, and $\ML(V)=a/b$ with $b\mid v+v'$ for some $v,v'\in V$, so $b\le2\max V$.
+\end{lemma}
+\begin{proof}
+Each $t\mapsto\dist{tw}$ is piecewise linear with slopes $\pm w\ne0$. If $\delta_0=1/2$, a runner at $1/2$ serves as both $v$ and $v'$. Let $\delta_0<1/2$. The runners with $\dist{t_0w}>\delta_0$ stay above $\delta_0$ near $t_0$. If no runner were at $-\delta_0$, all runners at distance exactly $\delta_0$ would be at $+\delta_0$ and would move away from the origin for $t>t_0$, so $f_V(t)>\delta_0$ just after $t_0$, contradicting the local maximum. In the same way (looking at $t<t_0$) some runner is at $+\delta_0$. Adding the two congruences gives $t_0(v+v')\in\Z$, and $\delta_0\equiv t_0v\in\frac1{v+v'}\Z$. The last statement is the case of a global maximum.
+\end{proof}
+
+\begin{proposition}[Membership and exact computation]\label{prop:member}
+Let $\delta$ be rational.
+\begin{enumerate}
+\item[\textup{(a)}] $\ML(V)\ge\delta$ iff some $t=k/(v+v')$ with $v,v'\in V$, $0\le k<v+v'$ has $f_V(t)\ge\delta$; and $\ML(V)>\delta$ iff some such $t$ has $f_V(t)>\delta$. Hence the problem ``$\ML(V)\ge\delta$?'' (LONELY, speeds in binary, $\delta$ part of the input) and its strict version are in NP; the witness is $(v,v',k)$.
+\item[\textup{(b)}] $\ML(V)$ is computed exactly as the maximum of $f_V$ over at most $2n^2\max V$ times, each tested with $n$ integer operations on numbers of bit length $O(\log\max V)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+A global maximiser $t_0$ is a local maximum with $f_V(t_0)=\ML(V)>0$, so by Lemma~\ref{lem:contact} $t_0\equiv k/(v+v')$ for some $v,v',k$. The converse directions are trivial. For $s=v+v'$ and $t=k/s$ we have $\dist{tw}=\min(r,s-r)/s$ with $r=kw\bmod s$, which gives (b) and exactness.
+\end{proof}
+This is the pseudo-polynomial verification of Czerwi\'nski and Grytczuk and of Perarnau and Serra, as described in \cite{Czerwinski,CMNS,PerarnauSerra}; part (b) shows that LONELY is polynomial when the speeds are bounded by a polynomial in the input length, so all hardness statements below need speeds of exponential size.
+
+\medskip\noindent\textbf{Systems of incongruences and a dictionary.} The dictionary is used only in Theorem~\ref{thm:inert} (and Corollary~\ref{cor:regime}). Fix an integer $h\ge5$ and put $M=h-1$, $K=h-2$, $\delta_*=\frac1M-\frac1{M^3}$. A \emph{system} $\mathcal S=(h;p_1,\dots,p_\nu;Z;X)$ consists of distinct primes $p_i$ not dividing $h$; a set $Z\subseteq\{p_i\}$ of primes $p\le M$ containing every $p_i$ that divides $M$; and a finite set $X$ of pairs $(r,q)$, $q$ a product of distinct $p_i$ with $2\le q\le M-1$, $\gcd(r,q)=1$. A \emph{solution} is an integer $x$ with $p\nmid x$ for $p\in Z$ and $x\not\equiv r\pmod q$ for $(r,q)\in X$. Put $L=hp_1\cdots p_\nu$ and let $c_{r,q}\in[1,hq)$ be the integer with $c_{r,q}\equiv1\pmod h$ and $c_{r,q}\,r\equiv1\pmod q$. The speed set $V(\mathcal S)$ is the union of
+\begin{align*}
+&\text{clock: }\{jL:\ 1\le j\le K\},\qquad \text{$Z$-speeds: }\{ML/p:\ p\in Z\},\\
+&\text{reference: }\{bML/h:\ 2\le b<h/2,\ \gcd(b,h)=1\}\cup\{ML/\ell:\ \ell\mid h\text{ prime},\ \ell<h\},\\
+&\text{$X$-speeds: }\{c_{r,q}\,ML/(hq):\ (r,q)\in X\}.
+\end{align*}
+All are integers smaller than $ML$.
+
+\begin{proposition}[Dictionary; proved in the Appendix; archive CN-2, Lean: CN-2L]\label{prop:dict}
+Let $V=V(\mathcal S)$. If $\mathcal S$ has a solution, there is an integer $N$ coprime to $M$ with $\dist{tv}\ge1/M$ for all $v\in V$ at $t=N/(ML)$, and $\ML(V)=1/M$. If $\mathcal S$ has no solution, $\ML(V)<\delta_*$.
+\end{proposition}
+Thus $\ML(V(\mathcal S))<\delta_*$ exactly when the congruences $x\equiv0\pmod p$ $(p\in Z)$ and $x\equiv r\pmod q$ $((r,q)\in X)$ cover $\Z$. Deciding this is a restricted form of the problem of simultaneous incongruences of Garey and Johnson \cite[AN2]{GareyJohnson79}, attributed there to Stockmeyer and Meyer; the proposition translates it into speeds.
+
+\begin{lemma}[Fixed data]\label{lem:fixed}
+Let $c=c_1/c_2>1$ be rational in lowest terms and $\varrho'=\min(c-1,1)$. There are primes $\ell_1<\dots<\ell_J$, with $J\ge1$, not dividing $c_2$ with $\prod_i(1-1/\ell_i)<\varrho'$, and then $Q=(\ell_1\cdots\ell_J)^{\varphi(c_2)}\equiv1\pmod{c_2}$.
+\end{lemma}
+\begin{proof}
+The series $\sum1/\ell$ over the primes $\ell\nmid c_2$ diverges, so the partial products of $\prod(1-1/\ell)$ tend to $0$. The congruence is Euler's theorem, as $\gcd(\ell_1\cdots\ell_J,c_2)=1$.
+\end{proof}
+
+
+\section{Inert speeds and resonant insertion}\label{sec:strict}
+\begin{proposition}[Inert speeds]\label{prop:inert}
+Let $t_0\in\mathcal M(V)$ and let $Y$ be a finite set of positive integers with $\dist{yt_0}\ge\ML(V)$ for all $y\in Y$. Then $\ML(V\cup Y)=\ML(V)$. In particular, for every $v_1\in V$ and all integers $k_1,\dots,k_r\ge1$,
+\[
+\ML\bigl(V\cup\{v_1+k_1D(V),\dots,v_1+k_rD(V)\}\bigr)=\ML(V).
+\]
+So for every $V$ and $N\ge|V|$ a set $V'\supseteq V$ with $|V'|=N$, $\gcd V'\mid\gcd V$ and $\ML(V')=\ML(V)$ is computed in time polynomial in $N$ and the bit length of $V$.
+\end{proposition}
+\begin{proof}
+$f_{V\cup Y}\le f_V\le\ML(V)$ and $f_{V\cup Y}(t_0)=\ML(V)$. For the second statement every maximiser $t_0$ lies in $\frac1{D(V)}\Z$ by Lemma~\ref{lem:contact}, so $(v_1+kD(V))t_0\equiv v_1t_0\pmod1$; the new speeds are distinct from $V$ since $D(V)\ge2\max V$.
+\end{proof}
+
+\begin{theorem}[Resonant insertion]\label{thm:resonant}
+Let $\lambda=\ML(V)$, let $d\ge1$ be an integer with $\mathcal M(V)\subset\frac1d\Z/\Z$ \textup{(}for instance $d=D(V)$\textup{)}, and let $\mu(V)<\lambda$ be the largest value of $f_V$ at a local maximum that is not a global one \textup{(}$\mu(V)=0$ if there is none\textup{)}. For $t_0\in\mathcal M(V)$ let $w_+(t_0)=\max\{v\in V:\ vt_0\equiv-\lambda\pmod1\}$ and $w^*=\min_{t_0\in\mathcal M(V)}w_+(t_0)$. Let $x\notin V$ be a positive integer.
+\begin{enumerate}
+\item[\textup{(a)}] $\ML(V\cup\{x\})\ge\lambda\,\dfrac{x}{x+\max V}$ \textup{(}for every $x$\textup{)}.
+\item[\textup{(b)}] If $d\mid x$ then $\ML(V\cup\{x\})<\lambda$ and $\ML(V\cup\{x\})\le\max\Bigl(\mu(V),\ \lambda\,\dfrac{x}{x+w^*}\Bigr)$.
+\item[\textup{(c)}] If $d\mid x$, $x\ge d\max V/2$ and $\lambda x/(x+w^*)\ge\mu(V)$, then $\ML(V\cup\{x\})=\lambda\,\dfrac{x}{x+w^*}$.
+\item[\textup{(d)}] For $d=D(V)$ the last condition of \textup{(c)} follows from $x\ge D(V)\max V/2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The numbers $w_+(t_0)$ exist by Lemma~\ref{lem:contact}. $f_V$ is even, so $\mathcal M(V)=-\mathcal M(V)$.
+
+(a) Let $t_0\in\mathcal M(V)$ and $0<\delta\le\lambda x/(x+\max V)$, that is, $x(\lambda-\delta)\ge\delta\max V$. For $|t-t_0|\le(\lambda-\delta)/\max V$ every $v\in V$ has $\dist{tv}\ge\lambda-|t-t_0|v\ge\delta$. The map $t\mapsto xt$ sends this interval onto an arc of length $2x(\lambda-\delta)/\max V\ge2\delta$, which is not contained in the open arc $\{\dist{y}<\delta\}$. So some $t$ has $f_{V\cup\{x\}}(t)\ge\delta$.
+
+(b) $f_{V\cup\{x\}}\le f_V\le\lambda$, and $f_V=\lambda$ only on $\mathcal M(V)$, where $xt_0\in\Z$; the maximum of the continuous function $f_{V\cup\{x\}}$ is therefore below $\lambda$. Put $\delta'=\max(\mu(V),\lambda x/(x+w^*))$ and suppose $f_{V\cup\{x\}}(t)>\delta'$. Let $I$ be the connected component of $\{f_V>\mu(V)\}$ containing $t$; it is an open interval, because $f_V(0)=0$. The maximum of $f_V$ on the closure of $I$ is attained inside $I$ at a local maximum with value above $\mu(V)$, hence at some $t_0\in\mathcal M(V)\cap I$, and $t\ne t_0$ because $xt_0\in\Z$. Replacing $(t,t_0,I)$ by $(-t,-t_0,-I)$ if necessary we may assume $t=t_0+\varepsilon$, $\varepsilon>0$. Let $w=w_+(t_0)\ge w^*$. The runner $w$ is at $-\lambda$ at $t_0$ and does not reach the origin on $[t_0,t]\subset I$ (there $f_V>0$), so $\varepsilon w<\lambda$ and $\dist{tw}=\lambda-\varepsilon w$. From $\dist{tw}>\delta'\ge\lambda x/(x+w^*)$ we get $\varepsilon<\lambda w^*/(w(x+w^*))\le\lambda/(x+w^*)$. Then $0<x\varepsilon<\lambda x/(x+w^*)<1/2$, so $\dist{tx}=x\varepsilon<\delta'$, a contradiction.
+
+(c) By (b) it suffices to show $\ML(V\cup\{x\})\ge\lambda x/(x+w^*)$. Choose $t_0\in\mathcal M(V)$ with $w_+(t_0)=w^*$ and put $\varepsilon=\lambda/(x+w^*)$, $t=t_0+\varepsilon$. The runner $x$ is at $x\varepsilon=\lambda x/(x+w^*)<1/2$. A runner $v$ with $vt_0\equiv-\lambda$ has $v\le w^*$, so it is at $-\lambda+\varepsilon v$ with $0<\varepsilon v\le\varepsilon w^*<\lambda$, at distance $\lambda-\varepsilon v\ge\lambda-\varepsilon w^*=\lambda x/(x+w^*)$. For any other $v\in V$ the position $c$ at $t_0$ lies in $\frac1d\Z$ (as $t_0\in\frac1d\Z$), and $\lambda\in\frac1d\Z$; since $\dist c\ge\lambda$ and $c\not\equiv-\lambda$, we may take $\lambda\le c\le1-\lambda-\frac1d$. Its position at $t$ is $c+\varepsilon v$ with $0<\varepsilon v\le\lambda\max V/(x+w^*)<\max V/(2x)\le1/d$, which lies in $[\lambda,1-\lambda]$. So every runner of $V\cup\{x\}$ is at distance at least $\lambda x/(x+w^*)$ at $t$.
+
+(d) By Lemma~\ref{lem:contact}, $\mu(V)$ and $\lambda$ lie in $\frac1{D(V)}\Z$, so $\mu(V)\le\lambda-1/D(V)$, and $\lambda x/(x+w^*)\ge\lambda-1/D(V)$ is equivalent to $\lambda w^*D(V)\le x+w^*$, which holds for $x\ge D(V)\max V/2$ because $\lambda\le1/2$ and $w^*\le\max V$.
+\end{proof}
+
+\begin{remark}\label{rem:resex}
+For $\ML(V)=1/m$ and $\mathcal M(V)\subset\frac1m\Z/\Z$ one may take $d=m$, $x=ms$, and (b), (c) give the bound and the value $s/(ms+w^*)$ of the insertion at a tight level. For $V=\{1,\dots,n-1\}$, $d=n$, $w^*=1$, $x=ns$ it is the value $s/(ns+1)$ of Kravitz \cite{Kravitz}, for $x\ge n(n-1)/2$. The condition on $\mu$ in (c) cannot be dropped: for $V=\{1,5\}$ we have $\lambda=1/2$, $d=2$, $\mu=1/3$, $w^*=5$, and $x=6$ satisfies $d\mid x$ and $x\ge d\max V/2$, but $\lambda x/(x+w^*)=3/11<\mu$ and $\ML(\{1,5,6\})=2/7$.
+\end{remark}
+
+\begin{corollary}[From the non-strict to the strict sublevel problem]\label{cor:strictify}
+Let $\delta=p/q$ be a rational in $(0,1/2]$ and let $x$ be a multiple of $D(V)$ with $x\ge2p(\max V)^2$. Then
+\[
+\ML(V)\le\delta\iff\ML(V\cup\{x\})<\delta .
+\]
+\end{corollary}
+\begin{proof}
+If $\ML(V)\le\delta$ then $\ML(V\cup\{x\})<\ML(V)\le\delta$ by Theorem~\ref{thm:resonant}(b). If $\lambda=\ML(V)>\delta$, write $\lambda=a/b$ with $b\le2\max V$ (Lemma~\ref{lem:contact}); then $\lambda-\delta\ge1/(qb)\ge1/(2q\max V)$, hence $x(\lambda-\delta)\ge p(\max V)/q=\delta\max V$, which is $\delta\le\lambda x/(x+\max V)$, and Theorem~\ref{thm:resonant}(a) gives $\ML(V\cup\{x\})\ge\delta$. (Note $x\ge D(V)\ge2\max V>\max V$, so $x\notin V$.)
+\end{proof}
+
+\section{Tightness, the strict question, and the threshold \texorpdfstring{$1/|V|$}{1/|V|}}
+Consider the following languages (inputs are finite sets of positive integers in binary).
+\begin{align*}
+\lang{Strict}&=\{U:\ \ML(U)>1/(|U|+1)\},&\lang{Tight}_{\le}&=\{U:\ \ML(U)\le1/(|U|+1)\},\\
+\lang{Lonely}_{1/n}&=\{V:\ \ML(V)\ge1/|V|\},&\lang{Sub}&=\{V:\ \ML(V)<1/|V|\},\\
+\lang{Tight}&=\{U:\ \ML(U)=1/(|U|+1)\},&\lang{CE}&=\{U:\ \ML(U)<1/(|U|+1)\}.
+\end{align*}
+\lang{Strict} is the strict question; $\lang{Lonely}_{1/n}$ is LONELY at the threshold $\delta=1/|V|=\frac1{n+1}+\frac1{n(n+1)}$; \lang{CE} is the set of counterexamples to the conjecture. ``NP-hard'' below means NP-hard under polynomial-time many-one reductions.
+
+\begin{theorem}\label{thm:tight}
+\begin{enumerate}
+\item[(a)] $\lang{Strict}\in\mathrm{NP}$, $\lang{Tight}_\le\in\mathrm{coNP}$, $\lang{CE}\in\mathrm{coNP}$, $\lang{Tight}\in\mathrm{DP}$. The conjecture is the statement $\lang{CE}=\emptyset$; if it holds, then $\lang{Tight}=\lang{Tight}_\le\in\mathrm{coNP}$ and $\lang{Strict}$ is the complement of $\lang{Tight}$.
+\item[(b)] The map $U\mapsto U\cup\{x_U\}$, where $x_U$ is the least multiple of $D(U)$ that is at least $2(\max U)^2$, is a polynomial-time many-one reduction of $\lang{Tight}_\le$ to $\lang{Sub}$ and of $\lang{Strict}$ to $\lang{Lonely}_{1/n}$.
+\item[(c)] If $\lang{Strict}$ is NP-hard, then LONELY is NP-complete at the threshold $\delta=1/|V|$, and at every threshold $\delta=1/(|V|-r)$ with $r\ge0$ a fixed integer. Conversely, if LONELY at the threshold $1/|V|$ is decidable in polynomial time, then so are $\lang{Strict}$ and $\lang{Tight}_\le$, and, if the conjecture holds, tightness.
+\item[(d)] For every integer $c\ge1$ the map $V\mapsto V'$ of Proposition~\ref{prop:inert} with $|V'|+1=c(|V|+1)$ is a polynomial-time many-one reduction of the problem ``$\ML(V)\ge1/(|V|+1)$?'' to LONELY$^{(c)}$ \textup{(}``$\ML(V)\ge c/(|V|+1)$?''; NP-complete by Corollary~\ref{cor:regime}\textup{)}, and of $\lang{CE}$ to $\{V':\ML(V')<c/(|V'|+1)\}$. The same holds for a rational $c=c_1/c_2>1$ on the inputs with $c_2\mid|V|+1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) By Proposition~\ref{prop:member}(a), $\lang{Strict}\in$ NP, and its complement $\lang{Tight}_\le$ is in coNP. $\lang{CE}$ is the complement of the NP set $\{\ML(U)\ge1/(|U|+1)\}$, and $\lang{Tight}$ is the intersection of that NP set with $\lang{Tight}_\le$.
+(b) Apply Corollary~\ref{cor:strictify} with $\delta=1/m$, $m=|U|+1$ ($p=1$): $x_U>\max U$, so $|U\cup\{x_U\}|=m$ and $\ML(U)\le1/(|U|+1)$ iff $\ML(U\cup\{x_U\})<1/|U\cup\{x_U\}|$. The second reduction is the same map on the complements.
+(c) The first claim is (b) together with Proposition~\ref{prop:member}; for $r\ge1$ add $r$ inert speeds (Proposition~\ref{prop:inert}), which changes neither $\ML$ nor the number $1/|V|$ to be compared with, and raises the cardinality by $r$. The converse is (b) read backwards.
+(d) $\ML(V')=\ML(V)$ and $c/(|V'|+1)=1/(|V|+1)$.
+\end{proof}
+
+\begin{remark}[What this says and does not say]\label{rem:tightscope}
+(1) Theorem~\ref{thm:tight}(c) orders two open questions: a proof that the strict question at $1/(n+1)$ is NP-hard would settle the threshold $1/n$, at distance $1/(n(n+1))$ from the conjectured bound. The clock barrier of the archive (CB-1, CB-4) concerns constructions with a dilated clock and a threshold $1/M$; it does not apply to the strict question as it stands, and the image of a strict reduction under $U\mapsto U\cup\{x_U\}$ contains a multiple of $\ML$ and is not covered either. We make no statement about it.
+(2) Part (d) shows that the coNP-complete languages $\{V:\ML(V)<c/(|V|+1)\}$, $c\ge2$ an integer, contain an explicit polynomial-time image of the set of counterexamples to the conjecture. It gives no information on whether that image is empty.
+(3) Nothing here decides whether tightness is easy or hard. In particular we do not know whether $\lang{Tight}_\le$ is in NP, that is, whether the statement ``the closed arcs of radius $1/(n+1)$ leave no point of the circle uncovered in their interiors'' always has a short proof when it is true.
+\end{remark}
+
+\begin{proposition}[Necessary conditions]\label{prop:necessary}
+Let $n=|V|$.
+\begin{enumerate}
+\item[(N0)] If $\ML(V)<1/m$ for an integer $m\ge2$, then $V$ contains a multiple of $m$.
+\item[(N1)] If $\ML(V)\le1/(n+1)$, then $V$ contains a multiple of every $m$ with $2\le m\le n$.
+\item[(N2)] If $\ML(V)=1/m$ for an integer $m\ge2$ and no element of $V$ is divisible by $m$, then every unit residue modulo $m$ is the residue of an element of $V$; in particular $|V|\ge\varphi(m)$. Hence a tight set either contains a multiple of $n+1$ or represents every unit residue modulo $n+1$, and if $n+1$ is prime, a tight set without a multiple of $n+1$ is a complete system of non-zero residues modulo $n+1$.
+\end{enumerate}
+The three conditions are checked in polynomial time. A set violating \textup{(N1)} has the witness $t=1/m$ of $\ML(V)>1/(n+1)$.
+\end{proposition}
+\begin{proof}
+(N0) If no element is divisible by $m$, then $f_V(1/m)\ge1/m$. (N1) is (N0) for each $m\le n$, as $1/(n+1)<1/m$. (N2) For every unit $a$ modulo $m$ we have $f_V(a/m)\ge1/m=\ML(V)$, so $a/m$ is a maximiser, and by Lemma~\ref{lem:contact} there is $v\in V$ with $av\equiv1\pmod m$. As $a$ runs over the units so does $a^{-1}$.
+\end{proof}
+The alternative ``$V$ contains a multiple of $n+1$'' in (N2) occurs for dilates ($\{2,4,6\}$, $n+1=4$). The conditions are far from sufficient.
+
+\section{The effect of one added speed}\label{sec:law}
+The mechanism of Theorem~\ref{thm:resonant}, applied to every local maximum of $f_V$ rather than to the global ones, gives the effect of one added speed in general. The statement is of the kind studied by Kravitz \cite{Kravitz} (exact formula for sufficiently large multiples, Lemma~9.4 and Theorem~5.1, with a non-effective threshold in Lemma~10.1 for a prescribed residue) and by Fan and Sun \cite{FanSun} (Lemma~3.3, an effective one-sided bound), and is in the spirit of the description of accumulation points of the spectrum by Giri and Kravitz \cite{GiriKravitz}. The mechanism is theirs; we add the explicit threshold $x\ge2(\max V)^2$, all residues of $x$, both signs and exact equality, and we make no claim of priority.
+
+Let $\mathrm{Loc}(V)$ be the set of local maxima of $f_V$ with positive value. By Lemma~\ref{lem:contact} it is finite and every $t_1\in\mathrm{Loc}(V)$ is a rational with denominator $q(t_1)\le2\max V$; $\mathrm{Loc}(V)=-\mathrm{Loc}(V)$. For $t_1\in\mathrm{Loc}(V)$ put $\lambda(t_1)=f_V(t_1)$, $w(t_1)=\max\{v\in V:\ t_1v\equiv-\lambda(t_1)\pmod1\}$, and for an integer $x\ge1$ let $\rho_x(t_1)\in(-\tfrac12,\tfrac12]$ be the representative of $xt_1$ modulo $1$, and
+\[
+\Psi_x(t_1)=\begin{cases}\lambda(t_1)&\text{if }|\rho_x(t_1)|\ge\lambda(t_1),\\[4pt]
+\dfrac{\lambda(t_1)\,x+\rho_x(t_1)\,w(t_1)}{x+w(t_1)}&\text{if }|\rho_x(t_1)|<\lambda(t_1).\end{cases}
+\]
+In the second case $\Psi_x(t_1)=\lambda(t_1)-w(t_1)\bigl(\lambda(t_1)-\rho_x(t_1)\bigr)/(x+w(t_1))<\lambda(t_1)$.
+
+\begin{proposition}[One-speed extension law]\label{prop:law}
+Let $V$ be a finite set of positive integers and $x\ge1$ an integer.
+\begin{itemize}
+\item[\textup{(a)}] $\ML(V\cup\{x\})\le\max_{t_1\in\mathrm{Loc}(V)}\Psi_x(t_1)$ for every $x$.
+\item[\textup{(b)}] $\ML(V\cup\{x\})\ge\Psi_x(t_1)$ for every $t_1\in\mathrm{Loc}(V)$ with $x\ge q(t_1)\max V$.
+\item[\textup{(c)}] Consequently, for every $x\ge2(\max V)^2$, $\ML(V\cup\{x\})=\max_{t_1\in\mathrm{Loc}(V)}\Psi_x(t_1)$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+(a) Let $g=\ML(V\cup\{x\})>0$ be attained at $t$. Then $f_V(t)\ge g>0$. The function $f_V$ is piecewise linear with non-zero slopes, so moving from $t$ in a direction in which $f_V$ does not decrease we reach a local maximiser $t_1$ of $f_V$ with $f_V$ monotone on the segment between $t$ and $t_1$ (if $t$ is itself a local maximiser, $t_1=t$). All the objects are invariant under $t\mapsto-t$, so we may assume $t=t_1+\varepsilon$ with $\varepsilon\ge0$. Write $\lambda_1=\lambda(t_1)$, $w=w(t_1)$, $\rho=\rho_x(t_1)$. The runner $w$ is at $-\lambda_1+sw$ at time $t_1+s$. If $\varepsilon w>\lambda_1$, this runner is at $0$ at the time $t_1+\lambda_1/w$ of the segment, where then $f_V=0<g\le f_V(t)$, contradicting monotonicity. So $\varepsilon w\le\lambda_1$ and
+\begin{equation}\label{eq:two}
+g\le f_V(t)\le\dist{-\lambda_1+\varepsilon w}=\lambda_1-\varepsilon w,\qquad g\le\dist{xt}=\dist{\rho+x\varepsilon}.
+\end{equation}
+If $|\rho|\ge\lambda_1$, then $g\le\lambda_1=\Psi_x(t_1)$. Let $|\rho|<\lambda_1$, put $\varepsilon^*=(\lambda_1-\rho)/(x+w)>0$ and $\Phi=\lambda_1-\varepsilon^*w=\rho+x\varepsilon^*=\Psi_x(t_1)$; note $\Phi<\lambda_1\le\frac12$. If $\varepsilon\ge\varepsilon^*$, the first inequality of \eqref{eq:two} gives $g\le\Phi$. If $\varepsilon<\varepsilon^*$, then $\rho\le\rho+x\varepsilon<\Phi<\frac12$; when $\rho+x\varepsilon\ge0$ the second inequality gives $g\le\rho+x\varepsilon<\Phi$, and when $\rho+x\varepsilon<0$ it gives $g\le|\rho+x\varepsilon|\le|\rho|$ with $\rho<0$. In the last case $\rho_x(-t_1)=|\rho|\in(0,\lambda_1)$ and
+\[
+\Psi_x(-t_1)=\frac{\lambda_1x+|\rho|\,w(-t_1)}{x+w(-t_1)}\ge|\rho|\qquad(\text{because }\lambda_1\ge|\rho|),
+\]
+so $g\le\Psi_x(-t_1)$. In all cases $g\le\max(\Psi_x(t_1),\Psi_x(-t_1))$.
+
+(b) Let $t_1\in\mathrm{Loc}(V)$, $q=q(t_1)$, $\lambda_1,w,\rho$ as above, and $x\ge q\max V$. If $|\rho|\ge\lambda_1$ then $f_{V\cup\{x\}}(t_1)=\lambda_1$. Let $|\rho|<\lambda_1$ and $\varepsilon^*$, $\Phi$ as in (a). Since $\lambda_1\le\frac12$ and $|\rho|<\lambda_1$, $0<\varepsilon^*<2\lambda_1/x\le1/x\le1/(q\max V)$, so $\varepsilon^*v<1/q$ for $v\in V$. Also $\Phi\ge0$, because $\lambda_1x+\rho w>\lambda_1(x-w)\ge0$. At time $t_1$ every runner $v\in V$ is at a point $c_v\in\frac1q\Z/\Z$ with $\dist{c_v}\ge\lambda_1$, and $\lambda_1\in\frac1q\Z$. We check $\dist{(t_1+\varepsilon^*)v}\ge\Phi$ for all $v$: if $c_v\equiv-\lambda_1$, then $v\le w$ and the runner is at $-\lambda_1+\varepsilon^*v\in[-\lambda_1,-\Phi]$, at distance $\lambda_1-\varepsilon^*v\ge\lambda_1-\varepsilon^*w=\Phi$; if $c_v\equiv\lambda_1\not\equiv-\lambda_1$, then $\lambda_1<\frac12$, $1-2\lambda_1\ge\frac1q$, and the runner is at $\lambda_1+\varepsilon^*v\in[\lambda_1,\lambda_1+\frac1q)\subseteq[\lambda_1,1-\lambda_1]$, at distance at least $\lambda_1$; otherwise $\dist{c_v}\ge\lambda_1+\frac1q$ and the runner has moved by less than $\frac1q$, so its distance is more than $\lambda_1$. Finally the runner $x$ is at $\rho+x\varepsilon^*=\Phi\in[0,\frac12)$. Hence $f_{V\cup\{x\}}(t_1+\varepsilon^*)=\Phi=\Psi_x(t_1)$.
+
+(c) follows from (a), (b) and $q(t_1)\le2\max V$.
+\end{proof}
+
+\begin{remark}\label{rem:onefast}
+(1) The size condition in (c) cannot be dropped altogether: for $V=\{1,6\}$ and $x=2$ the right-hand side of (c) is $1/3$ (attained at $t_1=4/7$, where $\lambda=3/7$, $w=1$, $\rho_2=1/7$), whereas $\ML(\{1,2,6\})=2/7$ (Kravitz, $n=3$, $s=2$); inequality (a) has no exception. Both signs of $\rho_x(t_1)$ are needed. Theorem~\ref{thm:resonant} is the special case in which $x$ is a multiple of a common denominator of $\mathcal M(V)$ (then $\rho_x\equiv0$ on $\mathcal M(V)$).
+(2) \emph{One fast speed.} Given $U$ and $x$, $\ML(U\cup\{x\})$ is computed in time polynomial in $|U|$, $\max U$ and $\log x$: if $x<2(\max U)^2$ use Proposition~\ref{prop:member}(b); otherwise list $\mathrm{Loc}(U)$ with $\lambda(t_1)$ and $w(t_1)$ (at most $|U|^2\cdot2\max U$ candidate times $k/(v+v')$, each tested in $O(|U|)$ operations by the criterion ``a runner at $+f$ and a runner at $-f$''), compute $xa\bmod q$ for each $t_1=a/q$ and evaluate (c).
+(3) Only the one-sided inequality in the form of the lemma of Fan and Sun is machine-checked (Section~\ref{sec:lean}); the exact law is a paper proof, reviewed by a second AI run with exact code (archive OL-1).
+\end{remark}
+
+\section{Deciding whether a speed is inert}\label{sec:inert}
+Let \lang{Inert} be the problem: given a finite set $V$ of positive integers and an integer $x\notin V$, is $\ML(V\cup\{x\})=\ML(V)$?
+
+\begin{lemma}\label{lem:inertcrit}
+$\ML(V\cup\{x\})=\ML(V)$ iff some $t_0\in\mathcal M(V)$ has $\dist{xt_0}\ge\ML(V)$.
+\end{lemma}
+\begin{proof}
+If $\dist{xt_0}\ge\lambda=\ML(V)$ then $f_{V\cup\{x\}}(t_0)=\lambda$. Conversely if $\ML(V\cup\{x\})=\lambda$ is attained at $t$, then $f_V(t)\ge\lambda$, so $t\in\mathcal M(V)$ and $\dist{xt}\ge\lambda$.
+\end{proof}
+
+\begin{theorem}[\lang{Inert} is hard]\label{thm:inert}
+Let $c>1$ be a fixed rational. There is a polynomial-time map from $3$-CNF formulas $\Phi$ to triples $(V,x,M)$, $x\notin V$, $|V|+1=cM$, such that $\ML(V)=1/M=c/(|V|+1)$ for every $\Phi$ and
+\begin{gather*}
+\Phi\ \text{satisfiable}\ \Longrightarrow\ \ML(V\cup\{x\})=\ML(V),\\
+\Phi\ \text{unsatisfiable}\ \Longrightarrow\ \ML(V\cup\{x\})<\ML(V)-\frac1{M^3}.
+\end{gather*}
+Hence \lang{Inert} is NP-hard, its complement is coNP-hard, and it is NP-hard to approximate the drop $\ML(V)-\ML(V\cup\{x\})$ within any factor. \lang{Inert} is in $\mathrm P^{\mathrm{NP}}$, and in NP on instances that come with the value $\ML(V)$ \textup{(}as here\textup{)}.
+\end{theorem}
+\begin{proof}
+We use Proposition~\ref{prop:dict} and the fixed data of Lemma~\ref{lem:fixed}: write $c=c_1/c_2$ in lowest terms, $\varrho=c-1$, $\varrho'=\min(\varrho,1)$, so $\varrho'c_2\ge1$; let $\ell_1,\dots,\ell_J$ be as in the lemma, $P=\prod\ell_i$ and $Q=P^{\varphi(c_2)}\equiv1\pmod{c_2}$. Let $\Phi$ have variables $x_1,\dots,x_\nu$ and $m$ clauses on three distinct variables (3-SAT is NP-complete in this form \cite{Karp72,GareyJohnson79}). Let $p_0<p_1<\dots<p_\nu$ be the first $\nu+1$ odd primes different from $\ell_1,\dots,\ell_J$, and $Z=\{p_0,\dots,p_\nu\}$. Let $\mathcal X_0$ consist of the pairs $(r,p_i)$, $3\le r\le p_i-1$, $0\le i\le\nu$, and, for each clause on $x_i,x_j,x_k$, the pair $(r,p_0p_ip_jp_k)$ with $r\equiv1\pmod{p_0}$ and $r$ modulo $p_i,p_j,p_k$ equal to the residue ($1$ for a positive, $2$ for a negative literal) that falsifies the corresponding literal. Put $E_0'=\sum_{i=0}^{\nu}(p_i-2)+m+1$, $X_0=\max\bigl(p_\nu^4+2,\ 2c_2(J+E_0'+2)+1\bigr)$ and $h=Q^{\lceil\log_QX_0\rceil}$, so $X_0\le h<QX_0$. Then:
+\begin{itemize}
+\item[(h1)] $h\ge7$, $P\mid h$, $h\equiv1\pmod{c_2}$ so $c_2\mid M$; the prime divisors of $h$ are exactly the $\ell_i$, so no $p_i$ divides $h$, $\varphi(h)/h=\varphi(P)/P<\varrho'$, and an integer $b$ is coprime to $h$ iff no $\ell_i$ divides it;
+\item[(h2)] $p_\nu^4\le h-2=M-1$;
+\item[(h3)] $J+E_0'+2\le\varrho'M/2$, because $M\ge2c_2(J+E_0'+2)$ and $\varrho'c_2\ge1$.
+\end{itemize}
+Since $p_\nu$ is among the first $\nu+J+2$ primes, so $p_\nu=O((\nu+J)\log(\nu+J))$ (a Chebyshev-type bound; for instance $p_k<k(\ln k+\ln\ln k)$ for $k\ge6$, Rosser and Schoenfeld \cite{RosserSchoenfeld62}, a bound of which only the order is used), $h$ is bounded by an explicit polynomial in $\nu$ and $m$, with constants depending on $c$. Let $\mathcal S_0=(h;p_0,\dots,p_\nu;Z;\mathcal X_0)$ and $\mathcal S_1=(h;p_0,\dots,p_\nu;Z;\mathcal X_0\cup\{(2,p_0)\})$ (so $|Z|+|\mathcal X_0|+1=E_0'$); both are systems, since every modulus is a product of at most four distinct $p_i$, hence at most $p_\nu^4\le M-1$. An integer solves $\mathcal S_0$ iff all its residues modulo the $p_i$ are $1$ or $2$ and either it is $\equiv2\pmod{p_0}$ or the assignment it encodes satisfies $\Phi$; so $\mathcal S_0$ always has a solution. It solves $\mathcal S_1$ iff in addition it is $\equiv1\pmod{p_0}$; so $\mathcal S_1$ has a solution iff $\Phi$ is satisfiable (every assignment is realised, by the Chinese remainder theorem). The two systems have the same $h$, $M$, $L$, and
+\[
+V(\mathcal S_1)=V(\mathcal S_0)\cup\{x\},\qquad x=c_{2,p_0}\,ML/(hp_0).
+\]
+\emph{Padding.} The units modulo $h$ come in pairs $\{b,h-b\}$ and $h/2$ is not a unit, so the number of $b\in[2,h/2)$ coprime to $h$ is $\varphi(h)/2-1<\varrho'h/2-1$; the second family of reference speeds has at most $J$ elements. Hence, by (h3),
+\[
+|V(\mathcal S_0)|\le(M-1)+\Bigl(\frac{\varphi(h)}2-1\Bigr)+J+E_0'<(M-1)+\frac{\varrho'(M+1)}2-1+\frac{\varrho'M}2-2\le cM-1 ,
+\]
+using $\varrho'\le\varrho$ and $\varrho'/2\le3$; $cM$ is an integer as $c_2\mid M$. Put $a=cM-1-|V(\mathcal S_0)|\ge0$ and let $V=V(\mathcal S_0)\cup\{j_rL:\ 1\le r\le a\}$ with $j_r=M+r+\lfloor(r-1)/K\rfloor$: writing $r-1=uK+w$ with $0\le w<K$ one gets $j_r=(u+1)M+w+1$, so the $j_r$ are strictly increasing, larger than $M$ and not divisible by $M$, and the added speeds are new (all elements of $V(\mathcal S_0)$ are below $ML$). Thus $|V|=cM-1$.
+
+\emph{The speed $x\notin V$.} $x=jL$ would give $jhp_0=c_{2,p_0}M$, so $h\mid c_{2,p_0}$, impossible as $c_{2,p_0}\equiv1\pmod h$ and $h>1$; $x=bML/h$ gives $c_{2,p_0}=bp_0$, impossible as $2c_{2,p_0}\equiv1\pmod{p_0}$; $x=ML/\ell$ with $\ell\mid h$ gives $c_{2,p_0}\ell=hp_0$, so $p_0\mid\ell\mid h$, impossible; $x=ML/p$, $p\in Z$, gives $c_{2,p_0}p=hp_0$, and as $\gcd(h,p)=1$ this gives $h\mid c_{2,p_0}$, impossible as above; two pairs $(r,q)\ne(r',q')$ of $\mathcal X_0$ give different speeds $c_{r,q}/q\ne c_{r',q'}/q'$ (both fractions are in lowest terms, and $c_{r,q}\equiv r^{-1}\pmod q$); and $x<ML$ is smaller than every padding speed.
+
+\emph{Values.} By Proposition~\ref{prop:dict} for $\mathcal S_0$ and since the clock is contained in $V$, $\ML(V)=1/M$ (the padding speeds $jL$, $M\nmid j$, are at distance $\ge1/M$ at every time $N/(ML)$ with $\gcd(N,M)=1$). If $\Phi$ is satisfiable, Proposition~\ref{prop:dict} for $\mathcal S_1$ gives a time $N/(ML)$, $\gcd(N,M)=1$, at which all of $V(\mathcal S_1)$ and all padding speeds are at distance at least $1/M$; so $\ML(V\cup\{x\})=1/M$. If $\Phi$ is unsatisfiable, $\ML(V\cup\{x\})\le\ML(V(\mathcal S_1))<1/M-1/M^3$ by Proposition~\ref{prop:dict}. For the last sentence: $\ML$ has denominator at most $2\max V$ (Lemma~\ref{lem:contact}) and ``$\ML\ge\delta$'' is in NP, so both values are found by binary search with polynomially many NP queries; if $\lambda=\ML(V)$ is given, a time $t$ with $f_{V\cup\{x\}}(t)\ge\lambda$ is a certificate (Lemma~\ref{lem:inertcrit}).
+\end{proof}
+
+\begin{corollary}[Thresholds $c/(n+1)$]\label{cor:regime}
+For every fixed rational $c>1$ there is a polynomial-time map from $3$-CNF formulas $\Phi$ to pairs $(V',M)$ with $|V'|+1=cM$ such that $\Phi$ satisfiable implies $\ML(V')=1/M=c/(|V'|+1)$ and $\Phi$ unsatisfiable implies $\ML(V')<1/M-1/M^3$. Hence ``$\ML(V)\ge c/(|V|+1)$?'' is NP-complete.
+\end{corollary}
+\begin{proof}
+Use the notation of the proof of Theorem~\ref{thm:inert}. There $|V(\mathcal S_0)|\le cM-2$, so $|V(\mathcal S_1)|=|V(\mathcal S_0)|+1\le cM-1$. Pad $V(\mathcal S_1)$ in the same way to a set $V'$ of exactly $cM-1$ elements, that is, with $a'=cM-1-|V(\mathcal S_1)|\ge0$ speeds $j_rL$, $1\le r\le a'$ ($j_r$ as there). If $\Phi$ is satisfiable, Proposition~\ref{prop:dict} for $\mathcal S_1$ gives a time $N/(ML)$, $\gcd(N,M)=1$, at which all of $V(\mathcal S_1)$ and all padding speeds are at distance at least $1/M$, and $\ML(V')\le1/M$ as the clock lies in $V'$; so $\ML(V')=1/M$. If $\Phi$ is unsatisfiable, $\ML(V')\le\ML(V(\mathcal S_1))<1/M-1/M^3$. Membership in NP is Proposition~\ref{prop:member}(a).
+\end{proof}
+
+\section{What NP-hardness of the strict question would force}\label{sec:abundance}
+Let $\mathcal N=\{U:\ \gcd(U)=1,\ \ML(U)\le1/(|U|+1)\}$ be the set of primitive sets at or below the conjectured bound (the primitive tight sets, if the conjecture holds). We regard $\mathcal N$ as a set of strings: the elements of $U$ in increasing order, in binary without leading zeros, with no padding. Call $\mathcal N$ \emph{sparse} if the number of such strings of length at most $\ell$ is bounded by a polynomial in $\ell$, and \emph{polynomially bounded} if $\max U\le|U|^k$ for a fixed $k$ and all $U\in\mathcal N$. The proof quotes classical theorems on sparse sets (Fortune \cite{Fortune79}, Ogiwara and Watanabe \cite{OgiwaraWatanabe91}, Karp and Lipton \cite{KarpLipton80}) without reproving them.
+
+\begin{theorem}[Hardness needs an abundance of tight sets]\label{thm:abundance}
+\sloppy
+\begin{itemize}
+\item[\textup{(a)}] If $\mathcal N$ is sparse and \lang{Strict} is NP-hard under polynomial-time many-one reductions, or under bounded truth-table reductions, then $\mathrm P=\mathrm{NP}$.
+\item[\textup{(b)}] If $\mathcal N$ is sparse and \lang{Strict} is NP-hard under polynomial-time Turing reductions, then $\mathrm{NP}\subseteq\mathrm P/\mathrm{poly}$ and the polynomial hierarchy collapses to its second level.
+\item[\textup{(c)}] If $\mathcal N$ is polynomially bounded, then \lang{Strict} and $\lang{Tight}_\le$ are in P \textup{(}and tightness is in P if the conjecture holds\textup{)}; the same holds if, for some $k$, the set of $U\in\mathcal N$ with $\max U>|U|^k$ belongs to P.
+\end{itemize}
+Equivalently: if $\mathrm P\ne\mathrm{NP}$ and the strict question is NP-hard under many-one reductions, then for every $k$ there are infinitely many lengths $\ell$ with more than $\ell^k$ primitive sets $U$, of encoding length at most $\ell$, at or below the conjectured bound, and for every $k$ there is such a set with $\max U>|U|^k$. (These are two conclusions, from \textup{(a)} and \textup{(c)}; we do not suggest that one family has both properties.)
+\end{theorem}
+\begin{proof}
+$U\mapsto U/\gcd(U)$ is computable in polynomial time, preserves $|U|$ and $\ML$, and maps into primitive sets; so $U\in\lang{Strict}$ iff $U/\gcd(U)\notin\mathcal N$. Thus \lang{Strict} reduces many-one to the complement of $\mathcal N$ and Turing (with one query) to $\mathcal N$. (a) If \lang{Strict} is NP-hard under many-one reductions, the complement of the sparse set $\mathcal N$ is NP-hard, that is, the sparse set $\mathcal N$ is coNP-hard, and $\mathrm P=\mathrm{NP}$ by Fortune's theorem; for bounded truth-table reductions use the theorem of Ogiwara and Watanabe (bounded truth-table reducibility is closed under complementation of the oracle set). (b) A set Turing-reducible to a sparse set is in $\mathrm P/\mathrm{poly}$; then use the Karp--Lipton theorem. (c) Given $U$, compute $U'=U/\gcd(U)$; if $\max U'>|U'|^k$ answer ``strict'' (or consult the polynomial-time exceptional set), otherwise compute $\ML(U')$ exactly by Proposition~\ref{prop:member}(b). The last sentence is the contrapositive of (a) and (c).
+\end{proof}
+
+\begin{remark}[Evidence in a window]\label{rem:evidence}
+An exact census over all $n$-subsets of $[1,63]$, $2\le n\le14$, finds no set with $\ML(U)<1/(n+1)$; the primitive sets with $\ML(U)\le1/(n+1)$ are the intervals $[n]$ and five further sets, $\{1,3,4,7\}$, $\{1,3,4,5,9\}$, $\{1,2,3,4,5,7,12\}$, $\{1,4,5,6,7,11,13\}$ and $\{1,\dots,11,13,24\}$, all with $\max U<2n$ (archive SQ-9; computed). This is compatible with, but does not test, sparsity of $\mathcal N$ at a given encoding length, since a set with large speeds is invisible in this window; and large speeds are exactly what hardness would need.
+\end{remark}
+
+\begin{proposition}[The top speed]\label{prop:top}
+Let $|V|=n\ge2$, $x=\max V$ and $U=V\setminus\{x\}$. Then $\ML(V)\ge\ML(U)\,x/(x+\max U)$ \textup{(}this holds for every integer $x\ge1$ added to $U$\textup{)}. Consequently, if $\ML(V)\le1/(n+1)$ and $\ML(U)\ge1/n$ \textup{(}the conjecture for $n-1$ speeds, known for small $n$, see \cite{PerarnauSerra}\textup{)}, then
+\[
+\max V\ \le\ \frac{\max U}{(n+1)\ML(U)-1}\ \le\ n\cdot\max U .
+\]
+\end{proposition}
+\begin{proof}
+The first inequality is Theorem~\ref{thm:resonant}(a). With $\lambda=\ML(U)$: $1/(n+1)\ge\lambda x/(x+\max U)$ gives $x((n+1)\lambda-1)\le\max U$, and $(n+1)\lambda-1\ge1/n$.
+\end{proof}
+
+\section{The values just above \texorpdfstring{$1/(n+1)$}{1/(n+1)}}\label{sec:spectrum}
+Let $\gamma(n)=\inf\{\ML(V)-\frac1{n+1}:\ |V|=n,\ \ML(V)>\frac1{n+1}\}$, and let $\tau_0(n)=2/(2n+1)=\ML(\{1,\dots,n-1,2n\})$ (Kravitz, $s=2$) $=\frac1{n+1}+\frac1{(n+1)(2n+1)}$. Write LONELY$[\tau_0]$ for the language $\{V:\ \ML(V)\ge\tau_0(|V|)\}$. We record what exact computation says about the values of $\ML$ just above $1/(n+1)$. Most of what follows is known for $n\le7$ (Section~\ref{sec:related}): the sets, the values and, for $n\le7$, the classification behind the table; the contribution here is the denominator lemma in this form, an independent exhaustive computation, the row $n=8$, and the Lean certificates. The lemma and the proposition below are proved; the tables are computed and are limited to the stated ranges.
+
+\begin{lemma}[Denominators; Lean: \texttt{den\_lemma}, \texttt{gap\_den}]\label{lem:den}
+Let $V$ be a set of $n$ positive integers. Then $\ML(V)=b/(v+v')$ for some $v,v'\in V$ \textup{(}possibly equal\textup{)} and an integer $b\ge1$. Consequently, if $\ML(V)>1/(n+1)$, then
+\[
+\ML(V)-\frac1{n+1}\ \ge\ \frac1{(n+1)(v+v')}\ \ge\ \frac1{2(n+1)\max V}.
+\]
+\end{lemma}
+\begin{proof}
+The first assertion is Lemma~\ref{lem:contact} for a global maximum ($\ML(V)>0$). Put $q=v+v'$. Then $b/q-1/(n+1)=(b(n+1)-q)/((n+1)q)$ has a positive integer numerator, and $q\le2\max V$.
+\end{proof}
+The first assertion is the corner lemma of Kravitz \cite{Kravitz} (see Lemma~3.2 of \cite{FanSun}, Lemma~2.1 of \cite{YGKB} and, in a signed form, Lemma~2.2 of \cite{Cordella}); the lemma is an immediate corollary, and \cite[Corollary~15.3]{YGKB} uses the same divisibility for $n=7$.
+
+For the sets $V_6=\{1,5,6,11,16,17\}$ and $V_7=\{1,2,3,4,5,7,18\}$ we have the following exact values.
+
+\begin{proposition}[Two known sets above the bound; computed and checked in Lean]\label{prop:windowfail}
+$\ML(V_6)=5/33$ and $\ML(V_7)=3/23$. Since $\tfrac17<\tfrac5{33}<\tfrac2{13}$ and $\tfrac18<\tfrac3{23}<\tfrac2{15}$, for $n=6$ and $n=7$ there are $n$-sets with $\ML(V)\in(\tfrac1{n+1},\tfrac2{2n+1})$. Hence $\gamma(6)\le\tfrac5{33}-\tfrac17=\tfrac2{231}<\tfrac1{91}$ and $\gamma(7)\le\tfrac3{23}-\tfrac18=\tfrac1{184}<\tfrac1{120}$, and the sets $V_6,V_7$ belong to \lang{Strict} but not to LONELY$[\tau_0]$. These two values are not new: see Section~\ref{sec:related}.
+\end{proposition}
+\begin{proof}
+\emph{Lower bounds.} At $t=10/33$ the fractional parts $\{tv\}$ for $v=1,5,6,11,16,17$ are $10,17,27,11,28,5$ over $33$, so the distances $\dist{tv}$ are $\frac{10}{33},\frac{16}{33},\frac{2}{11},\frac13,\frac5{33},\frac5{33}$, with minimum $5/33$. At $t=4/23$ the fractional parts for $v=1,2,3,4,5,7,18$ are $4,8,12,16,20,5,3$ over $23$ and the distances are $\frac4{23},\frac8{23},\frac{11}{23},\frac7{23},\frac3{23},\frac5{23},\frac3{23}$, with minimum $3/23$.
+\emph{Upper bounds.} Since $f_V(1-t)=f_V(t)$ it suffices to take $t\in[0,\frac12]$; by Lemma~\ref{lem:contact} a global maximum is attained at some $t=k/(v+v')$ with $0<k\le(v+v')/2$, $v,v'\in V$. For $V_6$ these are $156$ pairs $(k,s)$ with $s$ a pairwise sum ($104$ distinct times), for $V_7$ they are $124$ pairs ($80$ distinct times), and evaluating $f_V$ at each of them gives no value above $5/33$, respectively $3/23$; the largest values of $f_{V_6}$ at candidate times are $5/33$ (at $t=10/33$, the only maximiser in $[0,\frac12]$), $4/27$, $1/7$, $3/22$, $3/23$, $4/33$, and those of $f_{V_7}$ are $3/23$ (at $t=4/23$, the only maximiser), $1/8$, $3/25$, $2/19$, $1/10$, $2/21$.
+\end{proof}
+The values were obtained twice, by two exact deciders written in separate runs (all candidate times; and an exact feasibility test at $\delta$ and at $\delta+1/(8(\max V)^2)$), and an independent referee run with its own exact code agrees. The two values and the lower and upper bounds, for all real $\delta$, are formalised in Lean (Section~\ref{sec:lean}: \texttt{V1\_isML}, \texttt{V2\_isML}, \texttt{window\_V1}, \texttt{window\_V2}); the list of candidate times above is not a Lean statement, the kernel check being an integer test together with the denominator lemma. The set $V_7$ and the value $3/23$ are in Remark~6.2 of Fan and Sun \cite{FanSun}; their introduction gives a second $7$-set $\{1,3,4,5,7,13,18\}$ with the same value, together with counterexamples to Kravitz's spectrum conjecture at $n=6$ (value $8/51$) and $n=7$. For $V_6$ and $5/33$ see Section~\ref{sec:related}: they are in \cite{Cordella,YGKB} and are attributed in \cite{YGKB} to Jain and Kravitz; their value is of the form $s/(6s+3)$ with $s=5$, a form that Table~1 of \cite{FanSun} allows for $n=6$. We claim neither value as new.
+
+\paragraph{Windows (computed).}
+For $n=2,\dots,8$ we computed $\ML$ exactly for every set of $n$ distinct integers in $[1,H]$ with $\gcd=1$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrlll@{}}
+\toprule
+$n$ & $H$ & sets & smallest $\ML>\frac1{n+1}$ & e.g.\ attained by & $\frac2{2n+1}$\\
+\midrule
+2 & 300 & $27\,397$ & $2/5$ & $\{1,4\}$ & $2/5$\\
+3 & 300 & $3\,717\,040$ & $2/7$ & $\{1,2,6\}$ & $2/7$\\
+4 & 150 & $18\,794\,451$ & $2/9$ & $\{1,2,3,8\}$ & $2/9$\\
+5 & 75 & $16\,767\,916$ & $2/11$ & $\{1,2,3,4,10\}$ & $2/11$\\
+6 & 52 & $20\,115\,725$ & $5/33$ & $\{1,5,6,11,16,17\}$ & $2/13$\\
+7 & 34 & $5\,359\,838$ & $3/23$ & $\{1,2,3,4,5,7,18\}$ & $2/15$\\
+8 & 24 & $734\,975$ & $2/17$ & $\{1,\dots,7,16\}$ & $2/17$\\
+\bottomrule
+\end{tabular}
+\caption{Smallest value of $\ML$ above $1/(n+1)$ among primitive $n$-sets of distinct integers in $[1,H]$ (computed; exhaustive in these ranges only). One minimising set is listed; in several rows there are others (for $n=7$ the set $\{1,3,4,5,7,13,18\}$ of Fan and Sun \cite{FanSun} also has $\ML=3/23$). For $n=6,7$ the smallest value lies below $2/(2n+1)$. For $n\le7$ the entries agree with the classifications of \cite{YGKB}; larger heights could in principle change the rows $n=7,8$.}\label{tab:spectrum}
+\end{table}
+In none of these windows does a set with $\ML<1/(n+1)$ occur, and the numbers of tight primitive sets ($\ML=1/(n+1)$) are $1,2,2,1,3,1$ for $n=3,\dots,8$. The values of $\ML$ in $(1/(n+1),1/n)$ that occur are, in the same ranges: for $n=3$ only $s/(3s+1)$ (Kravitz's description for three speeds, Theorem~3.1 of \cite{FanSun}); for $n=4$ the values $s/(4s+1)$ ($2\le s\le74$) and $s/(4s+2)$ ($s$ odd, $5\le s\le71$, the first being $5/22$ from $\{1,7,8,15\}$ and the next $7/30$ from $\{3,8,11,19\}$), and not $3/14$; for $n=5$ only $s/(5s+1)$ ($2\le s\le15$); for $n=6$ the values $s/(6s+1)$ ($2\le s\le13$) and $s/(6s+3)$ for $s=5,8,11,14$ (so $5/33$, $8/51$, $11/69$, $14/87$); for $n=7$ the values $s/(7s+1)$ ($2\le s\le5$) and $s/(7s+2)$ for $s=3,5$ ($3/23$, $5/37$); for $n=8$ only $s/(8s+1)$ ($s=2,3$). A value $s/(ns+k)$ lies in $(\frac1{n+1},\frac2{2n+1})$ if and only if $k<s<2k$. The $n=4$ family $s/(4s+2)$ with $s$ odd is that of Fan and Sun \cite[Theorem~4.1]{FanSun}; their extension to $s=-1$ gives $5/22$. For $n=4$, $5$ and $6$ these lists coincide with the theorems of \cite{YGKB} (Theorems~1.2, 14.10 and~1.10) and, for $n=5$, of \cite{Bonfioli5}; for $n=7$ compare Theorems~1.11 and~15.9 of \cite{YGKB}; for $n=8$ the statements of ``only'' are window data, valid in the stated ranges. The denominator lemma was checked on all these sets: $\ML(V)-1/(n+1)\ge1/(2(n+1)\max V)$ for every set with $\ML(V)>1/(n+1)$, with no exception.
+
+\begin{remark}[The gap above $1/(n+1)$]\label{rem:gap}
+Let $n\ge2$. By Giri and Kravitz \cite[Theorem~1.4 and Lemma~6.1]{GiriKravitz}, the values $D=\tfrac12-\ML$ taken over one-dimensional proper subtori of $(\R/\Z)^n$ have no accumulation point approached from below; equivalently, the values of $\ML$ on $n$-sets of positive integers accumulate only from below. Hence (our deduction) $1/(n+1)$ is not a limit from above of values of $\ML$ on $n$-sets: otherwise there would be $n$-sets $V_k$ with $\ML(V_k)>\frac1{n+1}$ strictly decreasing to $\frac1{n+1}$, and the values $D=\frac12-\ML(V_k)$ would increase strictly to $\frac12-\frac1{n+1}$, an accumulation point approached from below, which is excluded. Thus $\gamma(n)>0$. This holds without any conjecture, but it is not effective for general $n$: apart from the values for $n\le7$ recorded below (from \cite{YGKB}, as we read it), we know of no explicit lower bound for $\gamma(n)$. An effective version is only sketched by Giri and Kravitz \cite[\S7]{GiriKravitz}; it needs the conjecture for $n-1$ speeds and a volume threshold of size roughly $n^{5n/2}$, and we have not pursued it. What the denominator lemma adds: if every $n$-set with $\ML\in(\frac1{n+1},\frac1{n+1}+\eta)$ has $\max V\le H$, then $\gamma(n)\ge\min\{\eta,\,1/(2(n+1)H)\}$.
+
+By the definition of $\gamma$, for every threshold $\tau(n)$ with $1/(n+1)<\tau(n)\le1/(n+1)+\gamma(n)$ the sets $\{V:\ |V|=n,\ \ML(V)\ge\tau(n)\}$ and $\lang{Strict}\cap\{|V|=n\}$ coincide, $n$ by $n$.
+
+The size of $\gamma(n)$ is a question about the spectrum. In the exhaustive windows $\gamma(n)\le1/((n+1)(2n+1))$ for $n=2,\dots,5$ and $n=8$, with the infimum over the window equal to $1/((n+1)(2n+1))$, whereas $\gamma(6)\le2/231<1/91$ and $\gamma(7)\le1/184<1/120$ (Proposition~\ref{prop:windowfail}). If the classifications of \cite{YGKB} are correct, these are equalities for $n=4,\dots,7$: $\gamma(4)=1/45$, $\gamma(5)=1/66$, $\gamma(6)=2/231$ and $\gamma(7)=1/184$ (their Corollary~1.3, Theorems~14.10, 1.10 and~15.9; Corollary~15.6(i) there is an effective gap above $1/8$). For $n\ge8$ the windows are data, not a classification, and do not decide whether $\gamma(n)$ is of order $n^{-2}$. A further instance is $n=13$: $\ML(\{1,\dots,11,13,36\})=3/41$ (computed exactly for this note, by the candidate times of Lemma~\ref{lem:contact}; not checked in Lean), which lies strictly between $1/14$ and $2/27=\tau_0(13)$ and has the form $3/(3n+2)$ allowed by the amended conjecture of Fan and Sun. So LONELY$[\tau_0]$ is a proper sublanguage of \lang{Strict} for $n=6,7$ and $13$; whether the two differ for all large $n$ is open. The amended spectrum conjecture of Fan and Sun allows values $s/(ns+k)$ with $k<s<2k$ in this interval, for instance $3/(3n+2)$ with $k=2$.
+\end{remark}
+
+\begin{remark}[A family of values between $1/(n+1)$ and $2/(2n+1)$; computed]\label{rem:family}
+For $V_n=\{1,\dots,n-2,\,n,\,3(n-1)\}$ (the case $n=13$ is the set above, and $V_7$ is $\{1,2,3,4,5,7,18\}$), exact computation by the candidate times of Lemma~\ref{lem:contact} gives $\ML(V_n)=3/(3n+2)$, which lies strictly between $1/(n+1)$ and $2/(2n+1)$, for $n=7,13,19,25,37,43,49$; for $n=31$ the same shape is tight, $\ML(V_{31})=1/32$. These values are computed only, for the listed $n$; the family is verified by two independent exact computations (two separately written exact programs, one of them in this revision), not in Lean, and we have no proof for any residue class of $n$. The form $3/(3n+2)$ is of the form $s/(ns+k)$ with $k=2<s=3<2k$ allowed by the amended conjecture of Fan and Sun.
+\end{remark}
+
+\begin{remark}[Dilated anchors and the strict question]\label{rem:strictobs}
+A no-instance of \lang{Strict} is a set with $\ML\le1/(|V|+1)$, that is, under the conjecture for $|V|$ speeds, a tight set. The archive (CB-4, CB-5) proves the following, which we cite without proof: let $V=L\cdot A'\cup W$ with $A'$ a finite set of positive integers, $M\ge2$ an integer dividing no element of $A'$, and no element of $W$ divisible by $ML$; put $m_w=ML/\gcd(w,ML)$ and let $B(M)=\max(50,\max_{M<m'\le M^2}m'/\varphi(m'))$. If $\#\{w\in W:\ m_w>M\}<M/(2B(M))$, then $\ML(V)\ge1/M$; in particular if $M\le|V|$ then $V$ is not tight and is a yes-instance of \lang{Strict}. For every practical $M$, $B(M)=50$, so the hypothesis reads ``fewer than $M/100$ speeds with $m_w>M$''. The no-instances of a reduction to \lang{Strict} through instances of this shape therefore have, for every integer $M\le|V|$ dividing no element of $A'$, at least $M/(2B(M))$ speeds with $m_w>M$; for $M=|V|$ (when allowed) this is a positive proportion of $|V|$. The condition ``$M$ divides no element of $A'$'' cannot be dropped, and the exception occurs: for $a\equiv0\pmod 6$ the set $\{1,\dots,a-1\}\cup\{a+1,2a\}$ is tight, with $\ML=1/(a+2)$ (computed exactly for $a\in\{6,12,\dots,72\}$, with $\ML>1/(a+2)$ for the other $a$ with $4\le a\le72$; this is an observation on data in the long Paper~B of the archive, not a theorem here).
+\end{remark}
+
+\section{Machine-checked statements}\label{sec:lean}
+Part of Section~\ref{sec:spectrum} has been checked in Lean~4 with Mathlib; the two values certified are those of \cite{Cordella,FanSun,YGKB,JainKravitz}, and the certification, not the values, is ours. The files are in the archive \cite{Archive}, directory \texttt{lean/LRSpectrumFull/}. Conventions: \texttt{dist1 x} is the distance to the nearest integer; \texttt{Lonely V $\delta$} means that some real $t$ has $\delta\le\texttt{dist1}(t\cdot v)$ for all $v\in V$ ($V$ a \texttt{Finset} of naturals); and \texttt{IsML V M} means \texttt{Lonely V M} together with $\neg\,\texttt{Lonely V }\delta$ for every $\delta>M$, that is, $M=\ML(V)$. The file \texttt{LonelyNPWindow.lean} (306 lines, importing only \texttt{LonelyNP.lean}) contains:
+\begin{itemize}
+\item \texttt{exists\_isML}: every nonempty finite set of positive integers has a value $M$ with \texttt{IsML V M} (compactness of a period);
+\item \texttt{den\_lemma}: if \texttt{IsML V M} and $M>0$ then $M(v+w)$ is a natural number for some $v,w\in V$ (the first assertion of Lemma~\ref{lem:den});
+\item \texttt{gap\_den\_gen}, \texttt{gap\_den}: if $M>1/K$ then $M\ge1/K+1/(2K\max V)$, and for $K=|V|+1$ the second assertion of Lemma~\ref{lem:den};
+\item \texttt{isML\_of\_check}: a finite certificate lemma (a witness at $p/q$, and the failure of the endpoint test at every fraction $b/c>p/q$ with $c\le C$, $2b\le c$, where $C$ bounds the sums $v+w$) that gives \texttt{IsML V (p/q)};
+\item \texttt{V1\_isML}: \texttt{IsML} $\{1,5,6,11,16,17\}$ $(5/33)$; \texttt{V2\_isML}: \texttt{IsML} $\{1,2,3,4,5,7,18\}$ $(3/23)$; \texttt{window\_V1}: $1/7<5/33<2/13$; \texttt{window\_V2}: $1/8<3/23<2/15$.
+\end{itemize}
+The two values are proved by the kernel (\texttt{decide +kernel}, no \texttt{native\_decide}) on the integer test of \texttt{isML\_of\_check}. The file \texttt{LonelyNPSearch.lean} (112 lines, importing \texttt{LonelyNPWindow.lean}) contains \texttt{lonely\_extend\_fast}: if $V$ is $L$-lonely, $\varepsilon>0$, every speed of $V$ is at most $M_x$ and $(L-\varepsilon)M_x\le\varepsilon x$, then $V\cup\{x\}$ is $(L-\varepsilon)$-lonely; this is the one-sided form of Fan and Sun's Lemma~3.3 (which they ascribe to Kravitz), and \texttt{isML\_extend\_bounds} derives $L-\varepsilon\le\ML(V\cup\{x\})\le\ML(V)$ from it. It is the only part of Section~\ref{sec:law} that is machine-checked; Proposition~\ref{prop:law} and the other results of Sections~\ref{sec:strict}--\ref{sec:abundance} are not. Nothing is machine-checked at the level of complexity classes.
+
+According to the archive (RESULTS.md, LN-1, version 1.2.1), every theorem of the 52 audited modules, including these two files, depends on no axiom other than \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; the audit module \texttt{AxiomAudit.lean} fails to compile otherwise, and the recorded run covers 3,692 theorem constants. No file uses \texttt{sorry} or declares an axiom. In the development tree the audit module has since been extended to 58 modules and 3,946 theorem constants; those figures are not part of the archive, and we claim for the archive only its own. The Lean files were built module by module in the development project; the standalone compilation of the archive layout was not repeated. The companion repository of this paper contains the three files (\texttt{LonelyNP.lean}, \texttt{LonelyNPWindow.lean}, \texttt{LonelyNPSearch.lean}), byte-identical to those of the archive, with an audit module restricted to them that has not been compiled in that layout.
+
+\section{Open questions}\label{sec:open}
+\begin{question}
+(1) Is the strict question ``is $\ML(V)>1/(|V|+1)$?'' NP-hard? By Theorem~\ref{thm:tight}(c) an affirmative answer would make LONELY NP-complete at the threshold $1/|V|$; by Theorem~\ref{thm:abundance} it would force an abundance of primitive tight sets, or sets with large speeds.
+(2) Is there an effective lower bound on $\gamma(n)$ for general $n$, with or without the conjecture for $n-1$ speeds, and what is $\gamma(n)$ for $n\ge8$? For $n\le7$ the value is determined by \cite{YGKB}, if their classification is correct (Remark~\ref{rem:gap}); for $n=8$ our window gives only $\gamma(8)\le1/153$.
+(3) Does LONELY$[\tau_0]$ differ from \lang{Strict} for every $n\ge6$ (it does for $n=6,7,13$)?
+(4) Is $\lang{Tight}_\le$ in NP (Remark~\ref{rem:tightscope}(3))? Is the exact law of Proposition~\ref{prop:law} provable in Lean without a restriction on $x$ beyond $x\ge2(\max V)^2$?
+\end{question}
+
+\section*{Disclosure and acknowledgements}
+The statements and proofs were produced with the assistance of Anthropic's Claude models: AI-assisted theory and write-up, independent AI referee runs with exact-arithmetic code (two independent AI referee passes re-derived the proofs), and Lean~4 checks of the values stated in Section~\ref{sec:lean}. No AI system is listed as an author. No human expert has read the paper; the author, Vico Bonfioli, directed the work, selected the results and takes responsibility for the text.
+
+\appendix
+\section{Proof of the dictionary}\label{app:dict}
+This appendix proves Proposition~\ref{prop:dict}, following the long paper of the archive, so that Theorem~\ref{thm:inert} can be checked without it. We use the notation of Section~\ref{sec:prelim}.
+
+\begin{lemma}[Clock lemma]\label{lem:clock}
+Let $M\ge4$, $K=M-1$, $0<\varepsilon<1/(M(M+1))$ and $\delta=1/M-\varepsilon$. If $x\in\R$ satisfies $\dist{jx}\ge\delta$ for $j=1,\dots,K$, then $x=s/M+\theta$ with $s\in\Z$, $\gcd(s,M)=1$ and $|\theta|\le\varepsilon$.
+\end{lemma}
+\begin{proof}
+Among the $M+1$ points $0,x,\dots,Mx$ of $\R/\Z$ two are at distance at most $1/(M+1)$ (the $M+1$ cyclic gaps sum to $1$), so $\dist{jx}\le1/(M+1)$ for some $1\le j\le M$. Since $\delta>1/(M+1)$, this $j$ is $M$. So $x=s/M+\theta$ with $s\in\Z$ and $|\theta|\le1/(M(M+1))$. If $d=\gcd(s,M)>1$ then $j=M/d\le K$ and $\dist{jx}=\dist{j\theta}\le\frac M2\cdot\frac1{M(M+1)}<\delta$, a contradiction. Let $j_1\in[1,K]$ with $j_1s\equiv1\pmod M$ and $j_2=M-j_1\in[1,K]$. Then $j_1x\equiv1/M+j_1\theta\pmod 1$ and $|j_1\theta|<1/M$, so $0<1/M+j_1\theta<2/M\le1/2$ and $\dist{j_1x}=1/M+j_1\theta\ge1/M-\varepsilon$ gives $\theta\ge-\varepsilon/j_1\ge-\varepsilon$. In the same way $j_2x\equiv-1/M+j_2\theta$ and $\dist{j_2x}=1/M-j_2\theta\ge1/M-\varepsilon$ gives $\theta\le\varepsilon/j_2\le\varepsilon$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:dict}]
+(a) Let $x$ be a solution. The numbers $h$ and $p_1\cdots p_\nu$ are coprime, and $\gcd(h,M)=1$. By the Chinese remainder theorem there is an integer $N$ with $N\equiv x\pmod{p_1\cdots p_\nu}$, $N\equiv1\pmod h$, and $N\equiv1\pmod\ell$ for every prime $\ell\mid M$ that is not one of the $p_i$. If a prime $\ell\mid M$ is one of the $p_i$, then $\ell\in Z$ and $\ell\nmid x$. Hence $\gcd(N,M)=1$. Put $t=N/(ML)$.
+
+\emph{Clock.} $t\,jL=jN/M$ and $M\nmid jN$ for $1\le j\le K$, so $\dist{tjL}\ge1/M$.
+
+\emph{Reference.} $t\,bML/h=bN/h\equiv b/h\pmod 1$ with $2\le b<h/2$, so the distance is $b/h\ge2/(M+1)\ge1/M$. For a prime $\ell\mid h$, $\ell<h$: $t\,ML/\ell=N/\ell$ with $\ell\nmid N$ (as $N\equiv1\pmod h$) and $\ell\le h/2\le M$, so the distance is at least $1/\ell\ge1/M$.
+
+\emph{$V_Z$.} $t\,ML/p=N/p$ with $p\nmid N$, $p\le M$: the distance is at least $1/p\ge1/M$.
+
+\emph{$V_X$.} Let $(r,q)\in X$, $c=c_{r,q}$. Then $t\,cML/(hq)=Nc/(hq)$, with $Nc\equiv1\pmod h$ and $Nc\equiv xr^{-1}\not\equiv1\pmod q$. So $Nc\equiv1+ih\pmod{hq}$ with $q\nmid i$, and the representative of $Nc$ of least absolute value modulo $hq$ has absolute value at least $h-1=M$. Hence the distance is at least $M/(hq)\ge1/M$, because $hq\le(M+1)(M-1)<M^2$.
+
+So $\ML(V)\ge1/M$. Conversely, for every $t$ two of the $M$ points $0,tL,\dots,KtL$ of $\R/\Z$ are at distance at most $1/M$, so $\dist{tjL}\le1/M$ for some $1\le j\le K$, and $\ML(V)\le1/M$ since $V\supseteq V_{\mathrm{clock}}$.
+
+(b) Suppose $\dist{tv}\ge\delta_*$ for all $v\in V$; we construct a solution. (If no such $t$ exists then $\ML(V)<\delta_*$, the maximum being attained.) Apply Lemma~\ref{lem:clock} with $\varepsilon=1/M^3<1/(M(M+1))$ to $x=tL$: $tL=s/M+\theta$, $\gcd(s,M)=1$, $|\theta|\le1/M^3$. Put $\sigma=M\theta$, so $tML=s+\sigma$ and $|\sigma|\le1/M^2$.
+
+\emph{$s$ is a unit modulo $h$.} If a prime $\ell\mid h$, $\ell<h$, divides $s$, then $\dist{tML/\ell}=\dist{\sigma/\ell}<\delta_*$. If $h$ is prime and $h\mid s$, then for $b=2$ (admissible as $h\ge5$ is odd), $\dist{t\,bML/h}=\dist{b\sigma/h}<\delta_*$. Both are excluded.
+
+\emph{$s\equiv\pm1\pmod h$.} Let $2\le b<h/2$, $\gcd(b,h)=1$. If $sb\equiv\pm1\pmod h$ then
+\[
+\dist{t\,bML/h}=\dist{(sb+\sigma b)/h}\le\frac{1+|\sigma|b}{h}\le\frac1{M+1}+\frac1{2M^2}<\frac1M-\frac1{M^3},
+\]
+the last inequality being equivalent to $M^2-3M-2>0$, true for $M\ge4$. So $sb\not\equiv\pm1$ for all such $b$. Every unit modulo $h$ is $\pm b$ with $b=1$ or $b$ as above ($h/2$ is not a unit), so $s^{-1}\equiv\pm1$, that is $s\equiv\pm1\pmod h$. Replacing $t$ by $-t$ (which changes no $\dist{tv}$, and replaces $(s,\sigma)$ by $(-s,-\sigma)$) we may assume $s\equiv1\pmod h$.
+
+\emph{$p\nmid s$ for $p\in Z$:} otherwise $\dist{tML/p}=\dist{\sigma/p}<\delta_*$.
+
+\emph{$s\not\equiv r\pmod q$ for $(r,q)\in X$:} otherwise $sc\equiv1$ modulo $h$ and modulo $q$ (where $c=c_{r,q}$), so $sc\equiv1\pmod{hq}$ and, as $0<c<hq$ and $q\ge2$,
+\[
+\dist{t\,cML/(hq)}=\dist{(sc+\sigma c)/(hq)}\le\frac1{hq}+|\sigma|\le\frac1{2(M+1)}+\frac1{M^2}<\frac1M-\frac1{M^3}.
+\]
+Hence $x=s$ is a solution of $\mathcal S$.
+
+\end{proof}
+
+\begin{thebibliography}{99}
+\sloppy
+\bibitem{Archive} V.~Bonfioli, \emph{Deciding loneliness is NP-complete: papers, Lean 4 sources and exact checks} (archive with the two long papers, \texttt{RESULTS.md} and the Lean files), version 1.2.1, repository \texttt{https://github.com/ElVec1o/lonely-runner-np-complete}, version DOI \texttt{10.5281/zenodo.25549988}, concept DOI \texttt{10.5281/zenodo.25525017}.
+\bibitem{CMNS} J.~Cslovjecsek, R.~D.~Malikiosis, M.~Nasz\'odi, M.~Schymura, \emph{Computing the covering radius of a polytope with an application to lonely runners}, Combinatorica 42 (2022), no.~4, 463--490; arXiv:2009.12080.
+\bibitem{FanSun} H.~T.~Fan, A.~Sun, \emph{Amending the Lonely Runner Spectrum Conjecture}, Electron.\ J.\ Combin.\ 33 (2026), no.~1, Paper P1.38, doi:10.37236/13840; arXiv:2306.10417 (lemma, theorem and remark numbers as in arXiv v2; the journal numbering was not checked).
+\bibitem{Fortune79} S.~Fortune, \emph{A note on sparse complete sets}, SIAM J.\ Comput.\ 8 (1979), no.~3, 431--433, doi:10.1137/0208034.
+\bibitem{GareyJohnson79} M.~R.~Garey, D.~S.~Johnson, \emph{Computers and Intractability: A Guide to the Theory of NP-Completeness}, W.~H.~Freeman, 1979.
+\bibitem{GiriKravitz} V.~Giri, N.~Kravitz, \emph{The structure of Lonely Runner spectra}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ 180 (2026), no.~2, 343--361 (online October 2025), doi:10.1017/S0305004125101497; arXiv:2304.01462 (v4 read; numbering as in v4).
+\bibitem{JainKravitz} V.~Jain, N.~Kravitz, \emph{Relative Lonely Runner spectra}, arXiv:2411.12684 (v1, November 2024); Combinatorial Theory 6 (2026), Paper 1, as quoted in \cite{YGKB} (the journal version was not checked).
+\bibitem{Karp72} R.~M.~Karp, \emph{Reducibility among combinatorial problems}, in: R.~E.~Miller, J.~W.~Thatcher (eds.), Complexity of Computer Computations, Plenum Press, New York, 1972, 85--103, doi:10.1007/978-1-4684-2001-2\_9.
+\bibitem{KarpLipton80} R.~M.~Karp, R.~J.~Lipton, \emph{Some connections between nonuniform and uniform complexity classes}, Proc.\ 12th ACM Symposium on Theory of Computing (STOC 1980), 1980, 302--309, doi:10.1145/800141.804678.
+\bibitem{Kravitz} N.~Kravitz, \emph{Barely lonely runners and very lonely runners: a refined approach to the Lonely Runner Problem}, Combinatorial Theory 1 (2021), doi:10.5070/C61055383; arXiv:1912.06034 (arXiv title: \emph{Barely lonely runners and very lonely runners}). Lemma and theorem numbers as in the arXiv version.
+\bibitem{OgiwaraWatanabe91} M.~Ogiwara, O.~Watanabe, \emph{Polynomial-time bounded truth-table reducibility of NP sets to sparse sets}, SIAM J.\ Comput.\ 20 (1991), no.~3, 471--483, doi:10.1137/0220030.
+\bibitem{PerarnauSerra} G.~Perarnau, O.~Serra, \emph{The Lonely Runner Conjecture turns 60}, arXiv:2409.20160 (v3, August 2025).
+\bibitem{Trakul} T.~Trakulthongchai, \emph{Arithmetic structure of Lonely Runner spectra}, arXiv:2611.38398 (v1, 28 November 2026).
+\bibitem{YGKB} H.~Yi, K.~Gill, R.~Kim, B.~Bu, \emph{Barely lonely runners: four to seven speeds and short odd relations}, arXiv:2610.40694 (v3, 3 December 2026; 170 pages; first submitted 28 October 2026; no journal reference listed on the arXiv page).
+\bibitem{Cordella} F.~Cordella, \emph{Odd denominators in the Lonely Runner spectrum for six speeds}, arXiv:2609.03444 (v2, 8 September 2026; no journal reference listed on the arXiv page).
+\bibitem{Bonfioli5} V.~Bonfioli, \emph{The five-speed lonely runner spectrum below $1/5$: a kernel-checked proof}, version 1.0.2, Zenodo (2026), doi:10.5281/zenodo.24443755 (title and version as cited in \cite{YGKB}).
+\bibitem{RosserSchoenfeld62} J.~B.~Rosser, L.~Schoenfeld, \emph{Approximate formulas for some functions of prime numbers}, Illinois J.\ Math.\ 6 (1962), 64--94 (reference data quoted from memory, not checked here; only the order $O(k\log k)$ of the bound is used).
+\bibitem{Czerwinski} S.~Czerwi\'nski, J.~Grytczuk, \emph{Invisible runners in finite fields}, Inf.\ Process.\ Lett.\ 108 (2008), no.~2, 64--67 (cited as quoted in \cite{CMNS}; not read).
+\end{thebibliography}
+\end{document}

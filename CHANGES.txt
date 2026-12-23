@@ -1,0 +1,14 @@
+Version 1.0.0: first assembly.
+- paper/paper.tex, paper/paper.pdf: the paper "Tight sets and one added speed in the lonely runner problem, with Lean-certified
+  spectrum values" (17 pages), recompiled with latexmk until stable (no warnings, no overfull boxes, no undefined references).
+  References to the archive were updated to version 1.2.1 (version DOI 10.5281/zenodo.25549988, concept DOI 10.5281/zenodo.25525017).
+  Every RESULTS.md identifier cited (CB-1, CB-4, CB-5, CN-2, CN-2L, CN-4, OL-1, SQ-9, LN-1) exists in the RESULTS.md of the archive 1.2.1.
+  The audit statement of the Lean section gives the archive figures (52 modules, 3,692 theorem constants) and states the development-tree
+  figures (58 modules, 3,946 theorem constants) separately.
+- lean/LRSpectrumFull/{LonelyNP,LonelyNPWindow,LonelyNPSearch}.lean: byte-identical copies of the files of the archive 1.2.1 (and of the
+  development tree). Import closure: LonelyNPSearch -> LonelyNPWindow -> LonelyNP -> Mathlib. No import line was changed.
+- lean/lakefile.toml, lean/lean-toolchain, lean/lake-manifest.json: copied unchanged from the archive (Lean v4.30.0, Mathlib v4.30.0).
+- lean/LRSpectrumFull.lean: new root module importing the three files.
+- lean/LRSpectrumFull/AxiomAudit.lean: the archive's audit file with the module list cut to the three modules. NOT compiled in this layout.
+- scripts/check_lean.sh: compile order derived from the import lines. Not run for this record.
+Nothing was built or run with Lean for this record; no Lean process was started.

@@ -1,0 +1,8 @@
+.lake/
+lean/.lake/
+lean/build/
+out/
+target/
+*.olean
+*.ilean
+.DS_Store
