@@ -25,3 +25,5 @@ Version 1.0.1: corrected four statements that were outdated against Theorem V an
   A1 (doi 10.5281/zenodo.24531020) and Goddyn-Wong were added to the bibliography; one sentence in Section "Machine-checked statements" says where the Lean
   statements recalled from A1 live.
 - CITATION.cff, .zenodo.json, README.md: version 1.0.1; A1 added as a reference. No Lean file, script or other repository file was changed.
+
+v1.0.1 DOI record (follow-up commit, no change to the paper): version DOI 10.5281/zenodo.25602193.
