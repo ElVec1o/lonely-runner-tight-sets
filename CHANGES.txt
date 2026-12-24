@@ -12,3 +12,16 @@ Version 1.0.0: first assembly.
 - lean/LRSpectrumFull/AxiomAudit.lean: the archive's audit file with the module list cut to the three modules. NOT compiled in this layout.
 - scripts/check_lean.sh: compile order derived from the import lines. Not run for this record.
 Nothing was built or run with Lean for this record; no Lean process was started.
+
+Version 1.0.1: corrected four statements that were outdated against Theorem V and Corollary corA_c of A1; no claim added.
+- paper/paper.tex, paper/paper.pdf (17 pages, recompiled with latexmk until stable: no warnings, no overfull boxes, no undefined references).
+  (1) Remark rem:family: the value ML = 3/(3n+2) of {1,...,n-2,n,3(n-1)} for every n with 6 | n-1 and 5 not dividing n-1 is Theorem 1.1 and
+      Corollary 1.2(c) of A1 (Lean: theoremV, corA_c); the old text said "computed only, not in Lean, no proof for any residue class".
+  (2) Remark rem:gap: ML({1,...,11,13,36}) = 3/41 is checked in Lean in the Lean sources of A1 (inst_13_12_3); the old text said "not checked in Lean".
+  (3) Remark rem:strictobs: tightness of {1,...,a-1} u {a+1,2a} iff 6 | a is the tightness criterion of Theorem 1.1 of A1 (theoremV_tight_iff) with
+      N = a+1, r = a, m = 2 (criterion of Goddyn and Wong, Thm. 2.3); the old text called it an observation on data.
+  (4) Remark rem:gap and Question (2): liminf n^2 gamma(n) = 0 (Theorem 1.3 of A1, Lean: no_inv_sq_lower_bound, liminf_gap_zero_frequently); the old text
+      said the data do not decide whether gamma(n) is of order n^(-2).
+  A1 (doi 10.5281/zenodo.24531020) and Goddyn-Wong were added to the bibliography; one sentence in Section "Machine-checked statements" says where the Lean
+  statements recalled from A1 live.
+- CITATION.cff, .zenodo.json, README.md: version 1.0.1; A1 added as a reference. No Lean file, script or other repository file was changed.

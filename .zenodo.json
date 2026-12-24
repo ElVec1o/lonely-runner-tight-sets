@@ -9,12 +9,18 @@
   }
  ],
  "license": "cc-by-4.0",
- "version": "1.0.0",
+ "version": "1.0.1",
  "access_right": "open",
  "related_identifiers": [
   {
    "relation": "isDerivedFrom",
    "identifier": "10.5281/zenodo.25525017",
+   "scheme": "doi",
+   "resource_type": "publication-preprint"
+  },
+  {
+   "relation": "references",
+   "identifier": "10.5281/zenodo.24531020",
    "scheme": "doi",
    "resource_type": "publication-preprint"
   }

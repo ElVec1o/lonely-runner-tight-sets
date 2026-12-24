@@ -1,6 +1,6 @@
 # Tight sets and one added speed in the lonely runner problem, with Lean-certified spectrum values
 
-Author: Vico Bonfioli (GitHub: ElVec1o). Version 1.0.0 (2026-12-23). Not peer reviewed; no human expert has read this paper.
+Author: Vico Bonfioli (GitHub: ElVec1o). Version 1.0.1 (2026-12-24). Not peer reviewed; no human expert has read this paper.
 Licence: code Apache-2.0, paper and text CC-BY-4.0 (see `LICENSE.md`).
 
 ## What this is
@@ -37,7 +37,9 @@ To check: install Lean v4.30.0 and a Mathlib v4.30.0 project with built oleans, 
 
 ## Relation to other deposits (DOI chain)
 
-- This repository, version 1.0.0: version DOI 10.5281/zenodo.25553522 (concept DOI 10.5281/zenodo.25553521).
+- This repository, version 1.0.1 (2026-12-24): corrected four statements of the paper that were outdated against our earlier paper below (the 3/(3n+2) family, the value 3/41, the tightness of {1,...,a-1} u {a+1,2a}, and the order of gamma(n)); no claim added. The version DOI of 1.0.1 is assigned by Zenodo at release.
+- Version 1.0.0 (2026-12-23): version DOI 10.5281/zenodo.25553522; concept DOI 10.5281/zenodo.25553521 (all versions).
+- Earlier paper used by the corrections: "Exact loneliness values of dilated one-entry replacements of {1,...,N}, and the failure of Kravitz's original spectrum conjecture", version 1.0.0, version DOI 10.5281/zenodo.24531020 (concept DOI 10.5281/zenodo.24531019), repository https://github.com/ElVec1o/lonely-runner-one-entry-values; its Lean sources (Value.lean: theoremV, theoremV_tight_iff; Cor.lean: corA_c, inst_13_12_3, inst_31_30_3; CThm.lean: no_inv_sq_lower_bound) are in version DOI 10.5281/zenodo.24531012 (repository lonely-runner-near-tight-lean). They are not part of this repository.
 - The results of the Lonely Runner programme used by the paper (identifiers of `RESULTS.md`, theorems and checks) are in the archive
   "Deciding loneliness is NP-complete: papers, Lean 4 sources and exact checks", version 1.2.1, version DOI 10.5281/zenodo.25549988
   (concept DOI 10.5281/zenodo.25525017), repository https://github.com/ElVec1o/lonely-runner-np-complete. The paper cites the archive for every result

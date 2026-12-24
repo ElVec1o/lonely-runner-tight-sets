@@ -8,10 +8,19 @@ authors:
     given-names: Vico
     alias: ElVec1o
 license: CC-BY-4.0
-version: 1.0.0
-date-released: 2026-12-23
+version: 1.0.1
+date-released: 2026-12-24
 repository-code: "https://github.com/ElVec1o/lonely-runner-tight-sets"
 references:
+  - type: software
+    title: "Exact loneliness values of dilated one-entry replacements of {1,...,N}, and the failure of Kravitz's original spectrum conjecture"
+    authors:
+      - family-names: Bonfioli
+        given-names: Vico
+    version: 1.0.0
+    doi: 10.5281/zenodo.24531020
+    repository-code: "https://github.com/ElVec1o/lonely-runner-one-entry-values"
+    notes: "Concept DOI 10.5281/zenodo.24531019. Lean sources: 10.5281/zenodo.24531012."
   - type: software
     title: "Deciding loneliness is NP-complete: papers, Lean 4 sources and exact checks"
     authors:
@@ -24,7 +33,7 @@ references:
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25553522
-    description: Version 1.0.0
+    description: Version 1.0.0 (superseded by version 1.0.1)
   - type: doi
     value: 10.5281/zenodo.25553521
     description: Concept DOI (all versions)
