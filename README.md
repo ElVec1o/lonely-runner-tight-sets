@@ -37,7 +37,7 @@ To check: install Lean v4.30.0 and a Mathlib v4.30.0 project with built oleans, 
 
 ## Relation to other deposits (DOI chain)
 
-- This repository, version 1.0.2 (2026-12-28): corrected the description of the n = 8 row (it is an independent check of published census data, not an unpublished entry; no computation or claim changed). The version DOI of 1.0.2 is assigned by Zenodo at release.
+- This repository, version 1.0.2 (2026-12-28): corrected the description of the n = 8 row (it is an independent check of published census data, not an unpublished entry; no computation or claim changed). Version DOI 10.5281/zenodo.25723084.
 - Version 1.0.1 (2026-12-24), version DOI 10.5281/zenodo.25602193: corrected four statements of the paper that were outdated against our earlier paper below (the 3/(3n+2) family, the value 3/41, the tightness of {1,...,a-1} u {a+1,2a}, and the order of gamma(n)); no claim added.
 - Version 1.0.2 (2026-12-28), version DOI 10.5281/zenodo.25723084: corrected the description of the n = 8 row of the table (independent recomputation of data already published by Yi, Gill, Kim and Bu and by Cordella; no priority claimed for n = 8); no computation, theorem, Lean file or script changed.
 - Version 1.0.0 (2026-12-23): version DOI 10.5281/zenodo.25553522; concept DOI 10.5281/zenodo.25553521 (all versions).
