@@ -8,8 +8,8 @@ authors:
     given-names: Vico
     alias: ElVec1o
 license: CC-BY-4.0
-version: 1.0.1
-date-released: 2026-12-24
+version: 1.0.2
+date-released: 2026-12-28
 repository-code: "https://github.com/ElVec1o/lonely-runner-tight-sets"
 references:
   - type: software
@@ -33,7 +33,7 @@ references:
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25602193
-    description: Version 1.0.1
+    description: Version 1.0.1 (superseded by version 1.0.2)
   - type: doi
     value: 10.5281/zenodo.25553522
     description: Version 1.0.0 (superseded by version 1.0.1)
